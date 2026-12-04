@@ -106,6 +106,10 @@ export interface CreateEventRequest {
     metrics?: {
         [key: string]: unknown;
     };
+    /** @description Evaluation scores for the event, keyed by evaluator slug */
+    evaluations?: {
+        [key: string]: unknown;
+    };
     /** @description User properties associated with the event */
     user_properties?: {
         [key: string]: unknown;
@@ -132,6 +136,10 @@ export interface UpdateEventRequest {
     };
     /** @description Metric values to merge into the event */
     metrics?: {
+        [key: string]: unknown;
+    };
+    /** @description Evaluation scores to merge into the event, keyed by evaluator slug */
+    evaluations?: {
         [key: string]: unknown;
     };
     /** @description Output object to replace on the event. Must be an object or null; null preserves the existing outputs. Non-object values (strings, arrays, scalars) are rejected. */
@@ -295,6 +303,10 @@ export interface ListEvaluatorsRequest {
     page?: number;
     /** @description Maximum number of evaluators or versions per page. */
     limit?: number;
+    /** @description Use the published definition and exclude unpublished evaluators when true. */
+    published?: boolean;
+    /** @description Filter by the type of the definition selected by published. */
+    type?: 'python' | 'llm' | 'human';
 }
 export interface CreateEvaluatorRequest {
     /** @description Project that owns the evaluator; must be within the API key root scope. */
@@ -382,6 +394,10 @@ export interface GetMetricsRequest {
     id?: string;
 }
 export interface CreateMetricRequest {
+    /**
+     * @description The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.
+     */
+    project_id?: string;
     name: string;
     /** @enum {string} */
     type: 'PYTHON' | 'LLM' | 'HUMAN' | 'COMPOSITE';
@@ -420,6 +436,10 @@ export interface CreateMetricRequest {
     filters?: CreateMetricRequestFilters;
 }
 export interface UpdateMetricRequest {
+    /**
+     * @description The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.
+     */
+    project_id?: string;
     /** @description The unique identifier of the metric to update */
     metric_id: string;
     name?: string;
@@ -449,18 +469,34 @@ export interface UpdateMetricRequest {
     filters?: UpdateMetricRequestFilters;
 }
 export interface DeleteMetricRequest {
+    /**
+     * @description The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.
+     */
+    project_id?: string;
     /** @description The unique identifier of the metric to delete */
     metric_id: string;
 }
 export interface RunMetricRequest {
+    /**
+     * @description The unique identifier of the project whose workspace runs the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.
+     */
+    project_id?: string;
     metric: RunMetricRequestMetric;
     event: RunMetricRequestEvent;
 }
 export interface GetMetricVersionsRequest {
+    /**
+     * @description The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.
+     */
+    project_id?: string;
     /** @description The unique identifier of the metric whose versions are being listed */
     metric_id: string;
 }
 export interface CreateMetricVersionRequest {
+    /**
+     * @description The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.
+     */
+    project_id?: string;
     /** @description The unique identifier of the metric to version */
     metric_id: string;
     message: string;
@@ -468,6 +504,10 @@ export interface CreateMetricVersionRequest {
     deploy_immediately?: boolean;
 }
 export interface DeployMetricVersionRequest {
+    /**
+     * @description The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.
+     */
+    project_id?: string;
     /** @description The unique identifier of the metric */
     metric_id: string;
     /** @description The name of the version to deploy */
@@ -641,6 +681,54 @@ export interface RemoveDatapointRequest {
     /** @description The unique identifier of the datapoint to remove */
     datapoint_id: string;
 }
+export interface RemoveDatapointsRequest {
+    /** @description The unique identifier of the project that owns the dataset */
+    project_id: string;
+    /** @description The unique identifier of the dataset */
+    dataset_id: string;
+    /** @description Datapoints to remove from the dataset, at most 1000. An id the dataset does not hold is skipped. */
+    datapoint_ids: string[];
+}
+export interface ListDatasetVersionsRequest {
+    /** @description The unique identifier of the project that owns the dataset */
+    project_id: string;
+    /** @description The unique identifier of the dataset */
+    dataset_id: string;
+    /** @description Page number for pagination */
+    page?: number;
+    /** @description Number of results per page */
+    limit?: number;
+}
+export interface GetDatasetVersionRequest {
+    /** @description The unique identifier of the project that owns the dataset */
+    project_id: string;
+    /** @description The unique identifier of the dataset */
+    dataset_id: string;
+    /** @description The version number */
+    dataset_version: number;
+}
+export interface UpdateDatasetVersionRequest {
+    /** @description The unique identifier of the project that owns the dataset */
+    project_id: string;
+    /** @description The unique identifier of the dataset */
+    dataset_id: string;
+    /** @description The version number */
+    dataset_version: number;
+    /** @description The version label: one line of 1-200 characters after trimming, with no line breaks or other control characters. Null clears it. */
+    label: string | null;
+}
+export interface ListDatasetVersionDatapointsRequest {
+    /** @description The unique identifier of the project that owns the dataset */
+    project_id: string;
+    /** @description The unique identifier of the dataset */
+    dataset_id: string;
+    /** @description The version number */
+    dataset_version: number;
+    /** @description Page number for pagination */
+    page?: number;
+    /** @description Number of results per page */
+    limit?: number;
+}
 export interface GetRunsRequest {
     /**
      * @description The unique identifier of the project whose runs are listed. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.
@@ -648,6 +736,8 @@ export interface GetRunsRequest {
     project_id?: string;
     /** @description Filter by dataset ID */
     dataset_id?: string;
+    /** @description Filter by the dataset version the runs evaluated. Requires dataset_id. */
+    dataset_version?: number;
     /** @description Page number for pagination */
     page?: number;
     /** @description Number of results per page */
@@ -687,6 +777,8 @@ export interface CreateRunRequest {
         [key: string]: unknown;
     };
     dataset_id?: string | null;
+    /** @description Version of dataset_id the run evaluates. Defaults to the dataset's latest version when the run is created. Requires dataset_id, and must be a version the dataset has. */
+    dataset_version?: number;
     /** @default [] */
     event_ids?: string[];
     configuration?: {
@@ -1011,7 +1103,7 @@ export type RunMetricResponse = {
     explanation: string | null;
 };
 /**
- * @description Response for GET /v1/metrics/{metric_id}/versions
+ * @description The versions of a metric, oldest first.
  */
 export type GetMetricVersionsResponse = {
     /** @enum {boolean} */
@@ -1019,7 +1111,7 @@ export type GetMetricVersionsResponse = {
     data: MetricVersion[];
 };
 /**
- * @description Response for POST /v1/metrics/{metric_id}/versions
+ * @description The metric version that was created.
  */
 export type CreateMetricVersionResponse = {
     /** @enum {boolean} */
@@ -1111,6 +1203,35 @@ export type AddDatapointsResponse = {
 export type RemoveDatapointResponse = {
     dereferenced: boolean;
     message: string;
+};
+export type RemoveDatapointsResponse = {
+    /** @enum {boolean} */
+    success: true;
+    data: RemoveDatapointsResponseData;
+};
+export type ListDatasetVersionsResponse = {
+    /** @enum {boolean} */
+    success: true;
+    /** @description Versions, newest first */
+    data: DatasetVersion[];
+    pagination: Pagination;
+};
+export type GetDatasetVersionResponse = {
+    /** @enum {boolean} */
+    success: true;
+    data: DatasetVersion;
+};
+export type UpdateDatasetVersionResponse = {
+    /** @enum {boolean} */
+    success: true;
+    data: DatasetVersion;
+};
+export type ListDatasetVersionDatapointsResponse = {
+    /** @enum {boolean} */
+    success: true;
+    /** @description Datapoints the dataset held at the version, newest first by created_at */
+    data: DatasetVersionDatapoint[];
+    pagination: Pagination;
 };
 /**
  * @description Response for GET /runs
@@ -1820,6 +1941,30 @@ export type Dataset = {
     updated_at?: string;
 };
 /**
+ * @inline
+ */
+export type DatasetVersion = {
+    dataset_id: string;
+    version: number;
+    /** @description Datapoints added in this version */
+    added: number;
+    /** @description Datapoints whose content changed in this version */
+    edited: number;
+    /** @description Datapoints removed in this version */
+    removed: number;
+    /**
+     * Format: date-time
+     * @description When the version was recorded. Version 1 of a dataset that held datapoints before versioning carries the dataset's created_at.
+     */
+    created_at: string;
+    /** @description Type of the authenticated actor whose request recorded the version, such as USER or FINE_GRAINED_API_KEY_DP. Null for version 1 of a dataset that held datapoints before versioning. */
+    created_by_actor_type: string | null;
+    /** @description Id of that actor: the user id, or the API key id. Null when created_by_actor_type is null. */
+    created_by_actor_id: string | null;
+    /** @description A short note describing the version, such as what changed in it. Null when the version has none. */
+    label: string | null;
+};
+/**
  * @deprecated
  * @description Request body for PUT /datasets (deprecated — use PUT /datasets/{dataset_id})
  * @inline
@@ -1873,6 +2018,32 @@ export type InsertResult = {
  */
 export type DeleteResult = {
     id: string;
+};
+/**
+ * @inline
+ */
+export type DatasetVersionDatapoint = {
+    id: string;
+    inputs: {
+        [key: string]: unknown;
+    };
+    history: {
+        [key: string]: unknown;
+    }[];
+    ground_truth: {
+        [key: string]: unknown;
+    } | null;
+    metadata: {
+        [key: string]: unknown;
+    } | null;
+    linked_event: string | null;
+    /** Format: date-time */
+    created_at: string;
+    /**
+     * Format: date-time
+     * @description When the datapoint was last updated. Equals created_at for a datapoint that was never updated. For a datapoint edited after this version, this is the time of its last edit at or before the version. Otherwise it is the datapoint's current updated_at, which writes to fields outside the snapshot also advance. Null on some legacy datapoints.
+     */
+    updated_at: string | null;
 };
 /**
  * @inline
@@ -1966,6 +2137,10 @@ export type LegacyEvent = {
     metrics?: {
         [key: string]: unknown;
     };
+    /** @description Evaluation scores for the event, keyed by evaluator slug */
+    evaluations?: {
+        [key: string]: unknown;
+    };
     /** @description User properties associated with the event */
     user_properties?: {
         [key: string]: unknown;
@@ -2038,6 +2213,10 @@ export type ModelEvent = {
     };
     /** @description Metric values computed for the event */
     metrics?: {
+        [key: string]: unknown;
+    };
+    /** @description Evaluation scores for the event, keyed by evaluator slug */
+    evaluations?: {
         [key: string]: unknown;
     };
     /** @description User properties associated with the event */
@@ -2152,6 +2331,10 @@ export type LegacyUpdateEventRequest = {
     metrics?: {
         [key: string]: unknown;
     };
+    /** @description Evaluation scores to merge into the event, keyed by evaluator slug */
+    evaluations?: {
+        [key: string]: unknown;
+    };
     /** @description Output object to replace on the event. Must be an object or null; null preserves the existing outputs. Non-object values (strings, arrays, scalars) are rejected. */
     outputs?: {
         [key: string]: unknown;
@@ -2225,6 +2408,10 @@ export type PostEventRequestBody = {
     };
     /** @description Metric values computed for the event */
     metrics?: {
+        [key: string]: unknown;
+    };
+    /** @description Evaluation scores for the event, keyed by evaluator slug */
+    evaluations?: {
         [key: string]: unknown;
     };
     /** @description User properties associated with the event */
@@ -2439,6 +2626,8 @@ export type ExperimentRunObject = {
     scope_type: string;
     scope_id: string;
     dataset_id?: string | null;
+    /** @description Version of dataset_id the run evaluated. Null when the run has no dataset, an offline (EXT-) dataset or a dataset_id outside the project, when the dataset had no datapoints when the run was created, or when the run predates dataset versioning. */
+    dataset_version?: number | null;
     dataset_name?: string | null;
 };
 /**
@@ -2495,6 +2684,8 @@ export type ComparableEvent = {
 export type GetExperimentRunsQuery = {
     /** @description Filter by dataset ID */
     dataset_id?: string;
+    /** @description Filter by the dataset version the runs evaluated. Requires dataset_id. */
+    dataset_version?: number;
     /**
      * @description Page number for pagination
      * @default 1
@@ -2766,7 +2957,7 @@ export type MetricVersionContent = {
     filters: MetricVersionContentFilters;
 };
 /**
- * @description Metric definition snapshot accepted by POST /v1/metrics/{metric_id}/versions.
+ * @description Metric definition snapshot for a new metric version.
  *     Five fields are optional and fall back to server-side defaults when omitted:
  *     - `description` → `""`
  *     - `return_type` → `"float"`
@@ -3425,6 +3616,94 @@ export type LLMEvaluatorDefinition = {
     llm: LLMEvaluatorConfig;
 };
 /**
+ * @description Thumbs up or thumbs down input for a boolean score.
+ * @inline
+ */
+export type HumanScoreFormBooleanInput = {
+    /** @enum {string} */
+    type: 'boolean';
+    /** @enum {string} */
+    control: 'radio';
+    /** @description Label for true. Defaults to Yes and must differ from the label for false. */
+    true_label?: string;
+    /** @description Label for false. Defaults to No and must differ from the label for true. */
+    false_label?: string;
+};
+/**
+ * @description Dropdown or radio buttons for choosing a category from the score schema.
+ * @inline
+ */
+export type HumanScoreFormCategoricalInput = {
+    /** @enum {string} */
+    type: 'categorical';
+    /** @enum {string} */
+    control: 'select' | 'radio';
+};
+/**
+ * @description Single-line or multiline text input for a string score.
+ * @inline
+ */
+export type HumanScoreFormStringInput = {
+    /** @enum {string} */
+    type: 'string';
+    /** @enum {string} */
+    control: 'text' | 'textarea';
+};
+/**
+ * @description Number input for a numeric score.
+ * @inline
+ */
+export type HumanScoreFormNumberInput = {
+    /** @enum {string} */
+    type: 'numeric';
+    /** @enum {string} */
+    control: 'number';
+};
+/**
+ * @description Star rating input for a numeric score.
+ * @inline
+ */
+export type HumanScoreFormStarsInput = {
+    /** @enum {string} */
+    type: 'numeric';
+    /** @enum {string} */
+    control: 'stars';
+    /** @description Number of stars in the rating control. */
+    count: number;
+};
+/**
+ * @description Slider for a numeric score. Integer scores require whole-number bounds and step.
+ * @inline
+ */
+export type HumanScoreFormSliderInput = {
+    /** @enum {string} */
+    type: 'numeric';
+    /** @enum {string} */
+    control: 'slider';
+    /** @description Lowest selectable score. Must be less than the maximum. */
+    min: number;
+    /** @description Highest selectable score. Must be greater than the minimum. */
+    max: number;
+    /** @description Positive increment that divides the range evenly. */
+    step: number;
+};
+/**
+ * @description JSON editor for entering a score that conforms to a custom score schema.
+ * @inline
+ */
+export type HumanScoreFormJsonInput = {
+    /** @enum {string} */
+    type: 'generic';
+    /** @enum {string} */
+    control: 'json';
+};
+/**
+ * @inline
+ */
+export type HumanScoreForm = {
+    input: HumanScoreFormBooleanInput | HumanScoreFormCategoricalInput | HumanScoreFormStringInput | HumanScoreFormNumberInput | HumanScoreFormStarsInput | HumanScoreFormSliderInput | HumanScoreFormJsonInput;
+};
+/**
  * @inline
  */
 export type HumanEvaluatorConfig = {
@@ -3433,6 +3712,8 @@ export type HumanEvaluatorConfig = {
     metadata: EvaluatorMetadata;
     score_schema: ScoreSchema;
     test_criteria?: EvaluatorTestCriteria;
+    /** @description Required when creating or replacing a Human evaluator. */
+    score_form?: HumanScoreForm;
 };
 /**
  * @inline
@@ -3834,8 +4115,19 @@ export type UpdateDatapointResponseResult = {
 /**
  * @inline
  */
+export type RemoveDatapointsResponseData = {
+    /** @description Datapoints removed. Excludes ids the dataset did not hold. */
+    removed: number;
+    /** @description The dataset version that records the removal. Null when the dataset held none of the datapoints. */
+    dataset_version: number | null;
+};
+/**
+ * @inline
+ */
 export type EventFeedback = {
     ground_truth?: unknown;
+} & {
+    [key: string]: unknown;
 };
 /**
  * @description Full event object for legacy event creation endpoints
@@ -3892,6 +4184,10 @@ export type LegacyPostEventRequestEvent = {
     };
     /** @description Metric values computed for the event */
     metrics?: {
+        [key: string]: unknown;
+    };
+    /** @description Evaluation scores for the event, keyed by evaluator slug */
+    evaluations?: {
         [key: string]: unknown;
     };
     /** @description User properties associated with the event */
@@ -3983,6 +4279,10 @@ export type GetEventResponseEvent = {
     };
     /** @description Metric values computed for the event */
     metrics?: {
+        [key: string]: unknown;
+    };
+    /** @description Evaluation scores for the event, keyed by evaluator slug */
+    evaluations?: {
         [key: string]: unknown;
     };
     /** @description User properties associated with the event */
@@ -4186,7 +4486,7 @@ export type RunMetricRequestEvent = {
     };
     /**
      * @deprecated
-     * @description Deprecated: ignored. The workspace whose provider credentials run the metric is derived from the caller’s authenticated scope.
+     * @description Deprecated: ignored. The metric runs with the provider credentials of the workspace that contains the request’s project.
      */
     workspace_id?: string;
     feedback?: RunMetricRequestEventFeedback;
@@ -4281,7 +4581,7 @@ export type LegacyRunMetricRequestEvent = {
     };
     /**
      * @deprecated
-     * @description Deprecated: ignored. The workspace whose provider credentials run the metric is derived from the caller’s authenticated scope.
+     * @description Deprecated: ignored. The metric runs with the provider credentials of the workspace that contains the request’s project.
      */
     workspace_id?: string;
     feedback?: LegacyRunMetricRequestEventFeedback;
@@ -4434,6 +4734,8 @@ export type GetAnnotationQueueByIdResponseFilters = {
  */
 export type PostSessionRequestFeedback = {
     ground_truth?: unknown;
+} & {
+    [key: string]: unknown;
 };
 /**
  * @inline

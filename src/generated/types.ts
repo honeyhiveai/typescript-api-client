@@ -633,7 +633,7 @@ export interface paths {
     };
     /**
      * List evaluators
-     * @description List active evaluators using their latest definitions. Archived evaluators are excluded. Requires project.evaluator.list.
+     * @description List active evaluators using their latest definitions by default. Set published=true to list published definitions. Archived evaluators are excluded. Requires project.evaluator.list.
      */
     get: operations['listEvaluators'];
     put?: never;
@@ -770,19 +770,23 @@ export interface paths {
      */
     get: operations['getMetricsLegacy'];
     /**
-     * Update an existing metric (deprecated)
+     * Update a metric by body ID (deprecated)
      * @deprecated
-     * @description Deprecated. Use `PUT /v1/metrics/{metric_id}` instead.
+     * @description Deprecated. Use `PATCH /v1/projects/{project_id}/metrics/{metric_id}` with a data plane API key instead.
      */
-    put: operations['updateMetricLegacy'];
-    /** Create a new metric */
-    post: operations['createMetric'];
+    put: operations['updateMetricBodyIdLegacy'];
     /**
-     * Delete a metric (deprecated)
+     * Create a new metric (deprecated)
      * @deprecated
-     * @description Deprecated. Use `DELETE /v1/metrics/{metric_id}` instead.
+     * @description Deprecated. Use `POST /v1/projects/{project_id}/metrics` with a data plane API key instead.
      */
-    delete: operations['deleteMetricLegacy'];
+    post: operations['createMetricLegacy'];
+    /**
+     * Delete a metric by query ID (deprecated)
+     * @deprecated
+     * @description Deprecated. Use `DELETE /v1/projects/{project_id}/metrics/{metric_id}` with a data plane API key instead.
+     */
+    delete: operations['deleteMetricQueryIdLegacy'];
     options?: never;
     head?: never;
     patch?: never;
@@ -798,7 +802,8 @@ export interface paths {
     /** List all metrics */
     get: operations['getMetrics'];
     put?: never;
-    post?: never;
+    /** Create a new metric */
+    post: operations['createMetric'];
     delete?: never;
     options?: never;
     head?: never;
@@ -814,19 +819,71 @@ export interface paths {
     };
     get?: never;
     /**
-     * Update an existing metric
-     * @description Update a metric's editable fields. Only fields included in the request body are modified.
+     * Update an existing metric (deprecated)
+     * @deprecated
+     * @description Deprecated. Use `PATCH /v1/projects/{project_id}/metrics/{metric_id}` with a data plane API key instead. Updates a metric's editable fields. Only fields included in the request body are modified.
      */
-    put: operations['updateMetric'];
+    put: operations['updateMetricLegacy'];
     post?: never;
-    /** Delete a metric */
-    delete: operations['deleteMetric'];
+    /**
+     * Delete a metric (deprecated)
+     * @deprecated
+     * @description Deprecated. Use `DELETE /v1/projects/{project_id}/metrics/{metric_id}` with a data plane API key instead.
+     */
+    delete: operations['deleteMetricLegacy'];
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
+  '/v1/projects/{project_id}/metrics/{metric_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a metric */
+    delete: operations['deleteMetric'];
+    options?: never;
+    head?: never;
+    /**
+     * Update an existing metric
+     * @description Update a metric's editable fields. Only fields included in the request body are modified.
+     */
+    patch: operations['updateMetric'];
+    trace?: never;
+  };
   '/v1/metrics/{metric_id}/versions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List versions for a metric (deprecated)
+     * @deprecated
+     * @description Deprecated. Use `GET /v1/projects/{project_id}/metrics/{metric_id}/versions` with a data plane API key instead. Retrieves all snapshot versions of the metric's definition, ordered oldest-first. Returns the full version history unpaginated.
+     */
+    get: operations['getMetricVersionsLegacy'];
+    put?: never;
+    /**
+     * Create a new metric version (deprecated)
+     * @deprecated
+     * @description Deprecated. Use `POST /v1/projects/{project_id}/metrics/{metric_id}/versions` with a data plane API key instead. Snapshots the supplied metric definition as a new version. By default the version is created as a draft (`deployed: false`); set `deploy_immediately: true` to also make it the live version in the same transaction.
+     */
+    post: operations['createMetricVersionLegacy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/projects/{project_id}/metrics/{metric_id}/versions': {
     parameters: {
       query?: never;
       header?: never;
@@ -841,7 +898,7 @@ export interface paths {
     put?: never;
     /**
      * Create a new metric version
-     * @description Snapshot the supplied metric definition as a new version. By default the version is created as a draft (`deployed: false`); set `deploy_immediately: true` to also make it the live version in the same transaction.
+     * @description Snapshot the supplied metric definition as a new version. By default the version is created as a draft (`deployed: false`); set `deploy_immediately: true` to also make it the live version in the same transaction. A request that sets `deploy_immediately: true` also requires the `project.metric.put` permission.
      */
     post: operations['createMetricVersion'];
     delete?: never;
@@ -851,6 +908,27 @@ export interface paths {
     trace?: never;
   };
   '/v1/metrics/{metric_id}/versions/{version_name}/deploy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Deploy a specific metric version (deprecated)
+     * @deprecated
+     * @description Deprecated. Use `POST /v1/projects/{project_id}/metrics/{metric_id}/versions/{version_name}/deploy` with a data plane API key instead. Marks the named version as the live version for the metric, unmarking any previously deployed version.
+     */
+    post: operations['deployMetricVersionLegacy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/projects/{project_id}/metrics/{metric_id}/versions/{version_name}/deploy': {
     parameters: {
       query?: never;
       header?: never;
@@ -880,6 +958,27 @@ export interface paths {
     get?: never;
     put?: never;
     /**
+     * Run a metric evaluation (deprecated)
+     * @deprecated
+     * @description Deprecated. Use `POST /v1/projects/{project_id}/metrics/run` with a data plane API key instead. Executes a metric on a specific event.
+     */
+    post: operations['runMetricLegacy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/projects/{project_id}/metrics/run': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
      * Run a metric evaluation
      * @description Execute a metric on a specific event
      */
@@ -900,11 +999,11 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Run a metric evaluation (deprecated)
+     * Run a metric evaluation by the run_metric path (deprecated)
      * @deprecated
-     * @description Deprecated. Use `POST /v1/metrics/run` instead.
+     * @description Deprecated. Use `POST /v1/projects/{project_id}/metrics/run` with a data plane API key instead.
      */
-    post: operations['runMetricLegacy'];
+    post: operations['runMetricRunMetricPathLegacy'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1049,7 +1148,7 @@ export interface paths {
     post?: never;
     /**
      * Delete a specific datapoint
-     * @description Permanently delete a datapoint by its unique identifier, and remove it from every dataset that holds it. Answers 404 when the project holds no such datapoint. Requires only the `project.datapoint.delete` permission.
+     * @description Permanently delete a datapoint by its unique identifier, and remove it from every dataset that holds it and every dataset version that included it. Answers 404 when the project holds no such datapoint. Requires only the `project.datapoint.delete` permission.
      */
     delete: operations['deleteDatapoint'];
     options?: never;
@@ -1254,6 +1353,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/projects/{project_id}/datasets/{dataset_id}/datapoints/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remove datapoints from a dataset
+     * @description Remove up to 1000 datapoints from a dataset in one request, recorded as one dataset version. The datapoints themselves are not deleted, only dereferenced from the dataset. An id the dataset does not hold is skipped, and a request that removes nothing records no version.
+     */
+    post: operations['removeDatapoints'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/projects/{project_id}/datasets/{dataset_id}/datapoints/{datapoint_id}': {
     parameters: {
       query?: never;
@@ -1269,6 +1388,70 @@ export interface paths {
      * @description Remove a specific datapoint from a dataset. The datapoint itself is not deleted, only dereferenced from the dataset.
      */
     delete: operations['removeDatapoint'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/projects/{project_id}/datasets/{dataset_id}/versions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List dataset versions
+     * @description List a dataset's versions, newest first. Each write that changes which datapoints a dataset holds, or their content, records one version. Versions are numbered from 1, and each one counts the datapoints it added, edited, and removed. A dataset that has never held a datapoint has no versions.
+     */
+    get: operations['listDatasetVersions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/projects/{project_id}/datasets/{dataset_id}/versions/{dataset_version}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a dataset version
+     * @description Get one version of a dataset, with the number of datapoints it added, edited, and removed.
+     */
+    get: operations['getDatasetVersion'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update a dataset version
+     * @description Set or clear the label of one dataset version. The label is the only field a version allows changing. Changing it creates no dataset version.
+     */
+    patch: operations['updateDatasetVersion'];
+    trace?: never;
+  };
+  '/v1/projects/{project_id}/datasets/{dataset_id}/versions/{dataset_version}/datapoints': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the datapoints of a dataset version
+     * @description Fetch a snapshot of a dataset's datapoints at a given version, newest first by created_at. Each datapoint has the content it had at that version, even if it was edited later. Deleted datapoints are omitted from all versions, including versions that predate the deletion.
+     */
+    get: operations['listDatasetVersionDatapoints'];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1305,7 +1488,7 @@ export interface paths {
     /**
      * Get a list of evaluation runs (deprecated)
      * @deprecated
-     * @description Deprecated. Use `GET /v1/projects/{project_id}/runs` with a data plane API key instead. Lists experiment runs with optional filtering by dataset, status, name, date range, and specific run IDs. Results are paginated and sortable.
+     * @description Deprecated. Use `GET /v1/projects/{project_id}/runs` with a data plane API key instead. Lists experiment runs with optional filtering by dataset, dataset version, status, name, date range, and specific run IDs. Results are paginated and sortable.
      */
     get: operations['getRunsLegacy'];
     put?: never;
@@ -1570,13 +1753,13 @@ export interface paths {
     };
     /**
      * Get a list of evaluation runs
-     * @description List experiment runs with optional filtering by dataset, status, name, date range, and specific run IDs. Results are paginated and sortable.
+     * @description List experiment runs with optional filtering by dataset, dataset version, status, name, date range, and specific run IDs. Results are paginated and sortable.
      */
     get: operations['getRuns'];
     put?: never;
     /**
      * Create a new evaluation run
-     * @description Create a new experiment run to track an evaluation against a dataset.
+     * @description Create a new experiment run to track an evaluation against a dataset. A run on a dataset records the dataset version it evaluates, which is the version named in the request or the dataset's latest version when the run is created.
      */
     post: operations['createRun'];
     delete?: never;
@@ -2602,6 +2785,27 @@ export interface components {
       created_at?: string;
       updated_at?: string;
     };
+    DatasetVersion: {
+      dataset_id: string;
+      version: number;
+      /** @description Datapoints added in this version */
+      added: number;
+      /** @description Datapoints whose content changed in this version */
+      edited: number;
+      /** @description Datapoints removed in this version */
+      removed: number;
+      /**
+       * Format: date-time
+       * @description When the version was recorded. Version 1 of a dataset that held datapoints before versioning carries the dataset's created_at.
+       */
+      created_at: string;
+      /** @description Type of the authenticated actor whose request recorded the version, such as USER or FINE_GRAINED_API_KEY_DP. Null for version 1 of a dataset that held datapoints before versioning. */
+      created_by_actor_type: string | null;
+      /** @description Id of that actor: the user id, or the API key id. Null when created_by_actor_type is null. */
+      created_by_actor_id: string | null;
+      /** @description A short note describing the version, such as what changed in it. Null when the version has none. */
+      label: string | null;
+    };
     /** @description Request body for POST /datasets */
     CreateDatasetRequest: {
       /**
@@ -2672,6 +2876,11 @@ export interface components {
       /** @description Unique identifier of the datapoint to remove */
       datapoint_id: string;
     };
+    /** @description Request body for POST /v1/projects/{project_id}/datasets/{dataset_id}/datapoints/remove */
+    RemoveDatapointsRequest: {
+      /** @description Datapoints to remove from the dataset, at most 1000. An id the dataset does not hold is skipped. */
+      datapoint_ids: string[];
+    };
     /** @description Response for POST /datasets */
     CreateDatasetResponse: {
       inserted: boolean;
@@ -2704,6 +2913,63 @@ export interface components {
     RemoveDatapointResponse: {
       dereferenced: boolean;
       message: string;
+    };
+    RemoveDatapointsResponse: {
+      /** @enum {boolean} */
+      success: true;
+      data: components['schemas']['RemoveDatapointsResponseData'];
+    };
+    ListDatasetVersionsResponse: {
+      /** @enum {boolean} */
+      success: true;
+      /** @description Versions, newest first */
+      data: components['schemas']['DatasetVersion'][];
+      pagination: components['schemas']['Pagination'];
+    };
+    GetDatasetVersionResponse: {
+      /** @enum {boolean} */
+      success: true;
+      data: components['schemas']['DatasetVersion'];
+    };
+    /** @description Request body for PATCH /datasets/{dataset_id}/versions/{dataset_version} */
+    PatchDatasetVersionRequest: {
+      /** @description The version label: one line of 1-200 characters after trimming, with no line breaks or other control characters. Null clears it. */
+      label: string | null;
+    };
+    PatchDatasetVersionResponse: {
+      /** @enum {boolean} */
+      success: true;
+      data: components['schemas']['DatasetVersion'];
+    };
+    DatasetVersionDatapoint: {
+      id: string;
+      inputs: {
+        [key: string]: unknown;
+      };
+      history: {
+        [key: string]: unknown;
+      }[];
+      ground_truth: {
+        [key: string]: unknown;
+      } | null;
+      metadata: {
+        [key: string]: unknown;
+      } | null;
+      linked_event: string | null;
+      /** Format: date-time */
+      created_at: string;
+      /**
+       * Format: date-time
+       * @description When the datapoint was last updated. Equals created_at for a datapoint that was never updated. For a datapoint edited after this version, this is the time of its last edit at or before the version. Otherwise it is the datapoint's current updated_at, which writes to fields outside the snapshot also advance. Null on some legacy datapoints.
+       */
+      updated_at: string | null;
+    };
+    ListDatasetVersionDatapointsResponse: {
+      /** @enum {boolean} */
+      success: true;
+      /** @description Datapoints the dataset held at the version, newest first by created_at */
+      data: components['schemas']['DatasetVersionDatapoint'][];
+      pagination: components['schemas']['Pagination'];
     };
     FiltersArray: components['schemas']['SingleFilter'][];
     EventSearchFiltersArray: components['schemas']['EventSearchFilter'][];
@@ -2785,6 +3051,10 @@ export interface components {
       metrics?: {
         [key: string]: unknown;
       };
+      /** @description Evaluation scores for the event, keyed by evaluator slug */
+      evaluations?: {
+        [key: string]: unknown;
+      };
       /** @description User properties associated with the event */
       user_properties?: {
         [key: string]: unknown;
@@ -2854,6 +3124,10 @@ export interface components {
       };
       /** @description Metric values computed for the event */
       metrics?: {
+        [key: string]: unknown;
+      };
+      /** @description Evaluation scores for the event, keyed by evaluator slug */
+      evaluations?: {
         [key: string]: unknown;
       };
       /** @description User properties associated with the event */
@@ -2959,6 +3233,10 @@ export interface components {
       metrics?: {
         [key: string]: unknown;
       };
+      /** @description Evaluation scores to merge into the event, keyed by evaluator slug */
+      evaluations?: {
+        [key: string]: unknown;
+      };
       /** @description Output object to replace on the event. Must be an object or null; null preserves the existing outputs. Non-object values (strings, arrays, scalars) are rejected. */
       outputs?: {
         [key: string]: unknown;
@@ -2995,6 +3273,10 @@ export interface components {
       };
       /** @description Metric values to merge into the event */
       metrics?: {
+        [key: string]: unknown;
+      };
+      /** @description Evaluation scores to merge into the event, keyed by evaluator slug */
+      evaluations?: {
         [key: string]: unknown;
       };
       /** @description Output object to replace on the event. Must be an object or null; null preserves the existing outputs. Non-object values (strings, arrays, scalars) are rejected. */
@@ -3067,6 +3349,10 @@ export interface components {
       };
       /** @description Metric values computed for the event */
       metrics?: {
+        [key: string]: unknown;
+      };
+      /** @description Evaluation scores for the event, keyed by evaluator slug */
+      evaluations?: {
         [key: string]: unknown;
       };
       /** @description User properties associated with the event */
@@ -3280,6 +3566,8 @@ export interface components {
       scope_type: string;
       scope_id: string;
       dataset_id?: string | null;
+      /** @description Version of dataset_id the run evaluated. Null when the run has no dataset, an offline (EXT-) dataset or a dataset_id outside the project, when the dataset had no datapoints when the run was created, or when the run predates dataset versioning. */
+      dataset_version?: number | null;
       dataset_name?: string | null;
     };
     EventComparisonDetail: {
@@ -3336,6 +3624,8 @@ export interface components {
         [key: string]: unknown;
       };
       dataset_id?: string | null;
+      /** @description Version of dataset_id the run evaluates. Defaults to the dataset's latest version when the run is created. Requires dataset_id, and must be a version the dataset has. */
+      dataset_version?: number;
       /** @default [] */
       event_ids?: string[];
       configuration?: {
@@ -3379,6 +3669,8 @@ export interface components {
     GetExperimentRunsQuery: {
       /** @description Filter by dataset ID */
       dataset_id?: string;
+      /** @description Filter by the dataset version the runs evaluated. Requires dataset_id. */
+      dataset_version?: number;
       /**
        * @description Page number for pagination
        * @default 1
@@ -3788,7 +4080,7 @@ export interface components {
       filters: components['schemas']['MetricVersionContentFilters'];
     };
     /**
-     * @description Metric definition snapshot accepted by POST /v1/metrics/{metric_id}/versions.
+     * @description Metric definition snapshot for a new metric version.
      *     Five fields are optional and fall back to server-side defaults when omitted:
      *     - `description` → `""`
      *     - `return_type` → `"float"`
@@ -3854,19 +4146,19 @@ export interface components {
       deployed: boolean;
       content: components['schemas']['MetricVersionContent'];
     };
-    /** @description Request body for POST /v1/metrics/{metric_id}/versions */
+    /** @description A new version of a metric: its definition, a message, and whether to deploy it. */
     CreateMetricVersionRequest: {
       message: string;
       content: components['schemas']['MetricVersionContentRequest'];
       deploy_immediately?: boolean;
     };
-    /** @description Response for GET /v1/metrics/{metric_id}/versions */
+    /** @description The versions of a metric, oldest first. */
     GetMetricVersionsResponse: {
       /** @enum {boolean} */
       success: true;
       data: components['schemas']['MetricVersion'][];
     };
-    /** @description Response for POST /v1/metrics/{metric_id}/versions */
+    /** @description The metric version that was created. */
     CreateMetricVersionResponse: {
       /** @enum {boolean} */
       success: true;
@@ -4425,12 +4717,85 @@ export interface components {
       type: 'llm';
       llm: components['schemas']['LLMEvaluatorConfig'];
     };
+    /** @description Thumbs up or thumbs down input for a boolean score. */
+    HumanScoreFormBooleanInput: {
+      /** @enum {string} */
+      type: 'boolean';
+      /** @enum {string} */
+      control: 'radio';
+      /** @description Label for true. Defaults to Yes and must differ from the label for false. */
+      true_label?: string;
+      /** @description Label for false. Defaults to No and must differ from the label for true. */
+      false_label?: string;
+    };
+    /** @description Dropdown or radio buttons for choosing a category from the score schema. */
+    HumanScoreFormCategoricalInput: {
+      /** @enum {string} */
+      type: 'categorical';
+      /** @enum {string} */
+      control: 'select' | 'radio';
+    };
+    /** @description Single-line or multiline text input for a string score. */
+    HumanScoreFormStringInput: {
+      /** @enum {string} */
+      type: 'string';
+      /** @enum {string} */
+      control: 'text' | 'textarea';
+    };
+    /** @description Number input for a numeric score. */
+    HumanScoreFormNumberInput: {
+      /** @enum {string} */
+      type: 'numeric';
+      /** @enum {string} */
+      control: 'number';
+    };
+    /** @description Star rating input for a numeric score. */
+    HumanScoreFormStarsInput: {
+      /** @enum {string} */
+      type: 'numeric';
+      /** @enum {string} */
+      control: 'stars';
+      /** @description Number of stars in the rating control. */
+      count: number;
+    };
+    /** @description Slider for a numeric score. Integer scores require whole-number bounds and step. */
+    HumanScoreFormSliderInput: {
+      /** @enum {string} */
+      type: 'numeric';
+      /** @enum {string} */
+      control: 'slider';
+      /** @description Lowest selectable score. Must be less than the maximum. */
+      min: number;
+      /** @description Highest selectable score. Must be greater than the minimum. */
+      max: number;
+      /** @description Positive increment that divides the range evenly. */
+      step: number;
+    };
+    /** @description JSON editor for entering a score that conforms to a custom score schema. */
+    HumanScoreFormJsonInput: {
+      /** @enum {string} */
+      type: 'generic';
+      /** @enum {string} */
+      control: 'json';
+    };
+    HumanScoreForm: {
+      input:
+        | components['schemas']['HumanScoreFormBooleanInput']
+        | components['schemas']['HumanScoreFormCategoricalInput']
+        | components['schemas']['HumanScoreFormStringInput']
+        | components['schemas']['HumanScoreFormNumberInput']
+        | components['schemas']['HumanScoreFormStarsInput']
+        | components['schemas']['HumanScoreFormSliderInput']
+        | components['schemas']['HumanScoreFormJsonInput'];
+    };
     HumanEvaluatorConfig: {
       /** @description Evaluator display name, independent of its immutable slug. */
       name: string;
       metadata: components['schemas']['EvaluatorMetadata'];
       score_schema: components['schemas']['ScoreSchema'];
       test_criteria?: components['schemas']['EvaluatorTestCriteria'];
+      /** @description Required when creating or replacing a Human evaluator. */
+      score_form?: components['schemas']['HumanScoreForm'];
     };
     HumanEvaluatorDefinition: {
       /**
@@ -4788,8 +5153,16 @@ export interface components {
     UpdateDatapointResponseResult: {
       modifiedCount: number;
     };
+    RemoveDatapointsResponseData: {
+      /** @description Datapoints removed. Excludes ids the dataset did not hold. */
+      removed: number;
+      /** @description The dataset version that records the removal. Null when the dataset held none of the datapoints. */
+      dataset_version: number | null;
+    };
     EventFeedback: {
       ground_truth?: unknown;
+    } & {
+      [key: string]: unknown;
     };
     /** @description Full event object for legacy event creation endpoints */
     LegacyPostEventRequestEvent: {
@@ -4843,6 +5216,10 @@ export interface components {
       };
       /** @description Metric values computed for the event */
       metrics?: {
+        [key: string]: unknown;
+      };
+      /** @description Evaluation scores for the event, keyed by evaluator slug */
+      evaluations?: {
         [key: string]: unknown;
       };
       /** @description User properties associated with the event */
@@ -4925,6 +5302,10 @@ export interface components {
       };
       /** @description Metric values computed for the event */
       metrics?: {
+        [key: string]: unknown;
+      };
+      /** @description Evaluation scores for the event, keyed by evaluator slug */
+      evaluations?: {
         [key: string]: unknown;
       };
       /** @description User properties associated with the event */
@@ -5072,7 +5453,7 @@ export interface components {
       };
       /**
        * @deprecated
-       * @description Deprecated: ignored. The workspace whose provider credentials run the metric is derived from the caller’s authenticated scope.
+       * @description Deprecated: ignored. The metric runs with the provider credentials of the workspace that contains the request’s project.
        */
       workspace_id?: string;
       feedback?: components['schemas']['RunMetricRequestEventFeedback'];
@@ -5152,7 +5533,7 @@ export interface components {
       };
       /**
        * @deprecated
-       * @description Deprecated: ignored. The workspace whose provider credentials run the metric is derived from the caller’s authenticated scope.
+       * @description Deprecated: ignored. The metric runs with the provider credentials of the workspace that contains the request’s project.
        */
       workspace_id?: string;
       feedback?: components['schemas']['LegacyRunMetricRequestEventFeedback'];
@@ -5261,6 +5642,8 @@ export interface components {
     };
     PostSessionRequestFeedback: {
       ground_truth?: unknown;
+    } & {
+      [key: string]: unknown;
     };
     LegacyStartSessionRequestSession: {
       /** @description Client-provided session ID (server generates one if omitted) */
@@ -6407,6 +6790,10 @@ export interface operations {
         page?: number;
         /** @description Maximum number of evaluators or versions per page. */
         limit?: number;
+        /** @description Use the published definition and exclude unpublished evaluators when true. */
+        published?: boolean;
+        /** @description Filter by the type of the definition selected by published. */
+        type?: 'python' | 'llm' | 'human';
       };
       header?: never;
       path: {
@@ -6941,7 +7328,7 @@ export interface operations {
       };
     };
   };
-  updateMetricLegacy: {
+  updateMetricBodyIdLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -6965,7 +7352,7 @@ export interface operations {
       };
     };
   };
-  createMetric: {
+  createMetricLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -6989,7 +7376,7 @@ export interface operations {
       };
     };
   };
-  deleteMetricLegacy: {
+  deleteMetricQueryIdLegacy: {
     parameters: {
       query: {
         metric_id: string;
@@ -7039,7 +7426,34 @@ export interface operations {
       };
     };
   };
-  updateMetric: {
+  createMetric: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the metric */
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateMetricRequest'];
+      };
+    };
+    responses: {
+      /** @description Metric created successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CreateMetricResponse'];
+        };
+      };
+    };
+  };
+  updateMetricLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -7064,9 +7478,16 @@ export interface operations {
           'application/json': components['schemas']['UpdateMetricResponse'];
         };
       };
+      /** @description No metric with the given `metric_id` exists in the project. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
   };
-  deleteMetric: {
+  deleteMetricLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -7087,9 +7508,84 @@ export interface operations {
           'application/json': components['schemas']['DeleteMetricResponse'];
         };
       };
+      /** @description No metric with the given `metric_id` exists in the project. Deleting a metric that was already deleted succeeds. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
   };
-  getMetricVersions: {
+  deleteMetric: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the metric */
+        project_id: string;
+        /** @description The unique identifier of the metric to delete */
+        metric_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Metric deleted successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeleteMetricResponse'];
+        };
+      };
+      /** @description No metric with the given `metric_id` exists in the project. Deleting a metric that was already deleted succeeds. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  updateMetric: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the metric */
+        project_id: string;
+        /** @description The unique identifier of the metric to update */
+        metric_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateMetricRequest'];
+      };
+    };
+    responses: {
+      /** @description Metric updated successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UpdateMetricResponse'];
+        };
+      };
+      /** @description No metric with the given `metric_id` exists in the project. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getMetricVersionsLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -7110,7 +7606,7 @@ export interface operations {
           'application/json': components['schemas']['GetMetricVersionsResponse'];
         };
       };
-      /** @description No metric with the given `metric_id` exists in the caller's scope. */
+      /** @description No metric with the given `metric_id` exists in the project. */
       404: {
         headers: {
           [name: string]: unknown;
@@ -7119,7 +7615,7 @@ export interface operations {
       };
     };
   };
-  createMetricVersion: {
+  createMetricVersionLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -7151,7 +7647,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description No metric with the given `metric_id` exists in the caller's scope. */
+      /** @description No metric with the given `metric_id` exists in the project. */
       404: {
         headers: {
           [name: string]: unknown;
@@ -7160,7 +7656,82 @@ export interface operations {
       };
     };
   };
-  deployMetricVersion: {
+  getMetricVersions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the metric */
+        project_id: string;
+        /** @description The unique identifier of the metric whose versions are being listed */
+        metric_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Metric versions retrieved successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GetMetricVersionsResponse'];
+        };
+      };
+      /** @description No metric with the given `metric_id` exists in the project. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  createMetricVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the metric */
+        project_id: string;
+        /** @description The unique identifier of the metric to version */
+        metric_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateMetricVersionRequest'];
+      };
+    };
+    responses: {
+      /** @description Metric version created successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CreateMetricVersionResponse'];
+        };
+      };
+      /** @description Invalid `content` payload. Fails cross-field validation (e.g. an `LLM` metric without `model_provider`/`model_name`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No metric with the given `metric_id` exists in the project. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  deployMetricVersionLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -7183,7 +7754,7 @@ export interface operations {
           'application/json': components['schemas']['DeployMetricVersionResponse'];
         };
       };
-      /** @description No metric with the given `metric_id` exists in the caller's scope, or no version with the given `version_name` exists for that metric. */
+      /** @description No metric with the given `metric_id` exists in the project, or no version with the given `version_name` exists for that metric. */
       404: {
         headers: {
           [name: string]: unknown;
@@ -7192,7 +7763,41 @@ export interface operations {
       };
     };
   };
-  runMetric: {
+  deployMetricVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the metric */
+        project_id: string;
+        /** @description The unique identifier of the metric */
+        metric_id: string;
+        /** @description The name of the version to deploy */
+        version_name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Metric version deployed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeployMetricVersionResponse'];
+        };
+      };
+      /** @description No metric with the given `metric_id` exists in the project, or no version with the given `version_name` exists for that metric. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  runMetricLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -7237,7 +7842,55 @@ export interface operations {
       };
     };
   };
-  runMetricLegacy: {
+  runMetric: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project whose workspace runs the metric */
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RunMetricRequest'];
+      };
+    };
+    responses: {
+      /** @description Metric evaluation succeeded */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RunMetricResponse'];
+        };
+      };
+      /** @description Bad request. Either the request body failed validation (malformed metric or event), or the metric could not be evaluated because the request was deficient before any compute ran (the metric requires ground truth the event lacks, or the metric config is invalid). The error `message` describes the specific cause. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Could not process content. A compute request was dispatched but evaluation failed — e.g. the metric's code raised an error (`errorCode` `execution_error`, `compilation_error`) or the LLM evaluator's template/provider/response failed (`template_render_error`, `llm_response_parse_error`, ...). The error `message` carries the evaluator's detailed failure text. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Internal error while running the metric. */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  runMetricRunMetricPathLegacy: {
     parameters: {
       query?: never;
       header?: never;
@@ -7964,6 +8617,49 @@ export interface operations {
       };
     };
   };
+  removeDatapoints: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the dataset */
+        project_id: string;
+        /** @description The unique identifier of the dataset */
+        dataset_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RemoveDatapointsRequest'];
+      };
+    };
+    responses: {
+      /** @description Datapoints removed from the dataset */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RemoveDatapointsResponse'];
+        };
+      };
+      /** @description The body lists no datapoint ids, more than 1000, or an unknown field. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No dataset with the given `dataset_id` exists in the project. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   removeDatapoint: {
     parameters: {
       query?: never;
@@ -7988,6 +8684,182 @@ export interface operations {
         content: {
           'application/json': components['schemas']['RemoveDatapointResponse'];
         };
+      };
+    };
+  };
+  listDatasetVersions: {
+    parameters: {
+      query?: {
+        /** @description Page number for pagination */
+        page?: number;
+        /** @description Number of results per page */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the dataset */
+        project_id: string;
+        /** @description The unique identifier of the dataset */
+        dataset_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListDatasetVersionsResponse'];
+        };
+      };
+      /** @description Bad request (invalid page or limit) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The project holds no such dataset */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getDatasetVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the dataset */
+        project_id: string;
+        /** @description The unique identifier of the dataset */
+        dataset_id: string;
+        /** @description The version number */
+        dataset_version: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GetDatasetVersionResponse'];
+        };
+      };
+      /** @description Bad request (the version is not a positive integer) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The project holds no such dataset, or the dataset has no such version */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  updateDatasetVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the dataset */
+        project_id: string;
+        /** @description The unique identifier of the dataset */
+        dataset_id: string;
+        /** @description The version number */
+        dataset_version: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PatchDatasetVersionRequest'];
+      };
+    };
+    responses: {
+      /** @description Successful response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PatchDatasetVersionResponse'];
+        };
+      };
+      /** @description Bad request (the version is not a positive integer, or the label is empty, over 200 characters, or contains a line break or other control character) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The project holds no such dataset, or the dataset has no such version */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listDatasetVersionDatapoints: {
+    parameters: {
+      query?: {
+        /** @description Page number for pagination */
+        page?: number;
+        /** @description Number of results per page */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description The unique identifier of the project that owns the dataset */
+        project_id: string;
+        /** @description The unique identifier of the dataset */
+        dataset_id: string;
+        /** @description The version number */
+        dataset_version: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ListDatasetVersionDatapointsResponse'];
+        };
+      };
+      /** @description Bad request (the version is not a positive integer, or an invalid page or limit) */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The project holds no such dataset, or the dataset has no such version */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
@@ -8021,6 +8893,8 @@ export interface operations {
       query?: {
         /** @description Filter by dataset ID */
         dataset_id?: string;
+        /** @description Filter by the dataset version the runs evaluated. Requires dataset_id. */
+        dataset_version?: number;
         /** @description Page number for pagination */
         page?: number;
         /** @description Number of results per page */
@@ -8559,6 +9433,8 @@ export interface operations {
       query?: {
         /** @description Filter by dataset ID */
         dataset_id?: string;
+        /** @description Filter by the dataset version the runs evaluated. Requires dataset_id. */
+        dataset_version?: number;
         /** @description Page number for pagination */
         page?: number;
         /** @description Number of results per page */

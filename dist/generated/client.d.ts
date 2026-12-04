@@ -1,6 +1,6 @@
 import { type Client as OpenapiFetchClient } from 'openapi-fetch';
 import { type paths } from './types.js';
-import { type CreateSessionRequest, type CreateSessionEventBatchRequest, type CreateSessionDeletionRequestRequest, type GetSessionDeletionRequestRequest, type CreateEventRequest, type GetEventRequest, type UpdateEventRequest, type SearchEventsRequest, type CreateEventBatchRequest, type GetChartsRequest, type CreateChartRequest, type GetChartRequest, type UpdateChartRequest, type DeleteChartRequest, type QueryChartRequest, type CreateDataPlaneApiKeyRequest, type CreateIngestionApiKeyRequest, type ListEvaluatorsRequest, type CreateEvaluatorRequest, type GetEvaluatorRequest, type ReplaceEvaluatorRequest, type ArchiveEvaluatorRequest, type ListEvaluatorVersionsRequest, type GetEvaluatorVersionRequest, type PublishEvaluatorRequest, type UnpublishEvaluatorRequest, type GetMetricsRequest, type CreateMetricRequest, type UpdateMetricRequest, type DeleteMetricRequest, type RunMetricRequest, type GetMetricVersionsRequest, type CreateMetricVersionRequest, type DeployMetricVersionRequest, type GetDatapointsRequest, type CreateDatapointRequest, type BatchCreateDatapointsRequest, type GetDatapointRequest, type UpdateDatapointRequest, type DeleteDatapointRequest, type GetDatasetsRequest, type CreateDatasetRequest, type UpdateDatasetRequest, type DeleteDatasetRequest, type AddDatapointsRequest, type RemoveDatapointRequest, type GetRunsRequest, type CreateRunRequest, type GetRunsSchemaRequest, type GetRunRequest, type UpdateRunRequest, type DeleteRunRequest, type GetRunSchemaRequest, type GetExperimentRunMetricsRequest, type GetExperimentSummaryRequest, type GetExperimentComparisonRequest, type GetExperimentCompareEventsRequest, type CreateSessionResponse, type CreateSessionEventBatchResponse, type CreateSessionDeletionRequestResponse, type GetSessionDeletionRequestResponse, type CreateEventResponse, type GetEventResponse, type SearchEventsResponse, type CreateEventBatchResponse, type GetChartsResponse, type CreateChartResponse, type GetChartResponse, type UpdateChartResponse, type DeleteChartResponse, type QueryChartResponse, type CreateDataPlaneApiKeyResponse, type CreateIngestionApiKeyResponse, type ListEvaluatorsResponse, type CreateEvaluatorResponse, type GetEvaluatorResponse, type ReplaceEvaluatorResponse, type ArchiveEvaluatorResponse, type ListEvaluatorVersionsResponse, type GetEvaluatorVersionResponse, type PublishEvaluatorResponse, type UnpublishEvaluatorResponse, type GetMetricsResponse, type CreateMetricResponse, type UpdateMetricResponse, type DeleteMetricResponse, type RunMetricResponse, type GetMetricVersionsResponse, type CreateMetricVersionResponse, type DeployMetricVersionResponse, type GetDatapointsResponse, type CreateDatapointResponse, type BatchCreateDatapointsResponse, type GetDatapointResponse, type UpdateDatapointResponse, type DeleteDatapointResponse, type GetDatasetsResponse, type CreateDatasetResponse, type UpdateDatasetResponse, type DeleteDatasetResponse, type AddDatapointsResponse, type RemoveDatapointResponse, type GetRunsResponse, type CreateRunResponse, type GetRunsSchemaResponse, type GetRunResponse, type UpdateRunResponse, type DeleteRunResponse, type GetRunSchemaResponse, type GetExperimentRunMetricsResponse, type GetExperimentSummaryResponse, type GetExperimentComparisonResponse, type GetExperimentCompareEventsResponse } from './apiTypes.js';
+import { type CreateSessionRequest, type CreateSessionEventBatchRequest, type CreateSessionDeletionRequestRequest, type GetSessionDeletionRequestRequest, type CreateEventRequest, type GetEventRequest, type UpdateEventRequest, type SearchEventsRequest, type CreateEventBatchRequest, type GetChartsRequest, type CreateChartRequest, type GetChartRequest, type UpdateChartRequest, type DeleteChartRequest, type QueryChartRequest, type CreateDataPlaneApiKeyRequest, type CreateIngestionApiKeyRequest, type ListEvaluatorsRequest, type CreateEvaluatorRequest, type GetEvaluatorRequest, type ReplaceEvaluatorRequest, type ArchiveEvaluatorRequest, type ListEvaluatorVersionsRequest, type GetEvaluatorVersionRequest, type PublishEvaluatorRequest, type UnpublishEvaluatorRequest, type GetMetricsRequest, type CreateMetricRequest, type UpdateMetricRequest, type DeleteMetricRequest, type RunMetricRequest, type GetMetricVersionsRequest, type CreateMetricVersionRequest, type DeployMetricVersionRequest, type GetDatapointsRequest, type CreateDatapointRequest, type BatchCreateDatapointsRequest, type GetDatapointRequest, type UpdateDatapointRequest, type DeleteDatapointRequest, type GetDatasetsRequest, type CreateDatasetRequest, type UpdateDatasetRequest, type DeleteDatasetRequest, type AddDatapointsRequest, type RemoveDatapointRequest, type RemoveDatapointsRequest, type ListDatasetVersionsRequest, type GetDatasetVersionRequest, type UpdateDatasetVersionRequest, type ListDatasetVersionDatapointsRequest, type GetRunsRequest, type CreateRunRequest, type GetRunsSchemaRequest, type GetRunRequest, type UpdateRunRequest, type DeleteRunRequest, type GetRunSchemaRequest, type GetExperimentRunMetricsRequest, type GetExperimentSummaryRequest, type GetExperimentComparisonRequest, type GetExperimentCompareEventsRequest, type CreateSessionResponse, type CreateSessionEventBatchResponse, type CreateSessionDeletionRequestResponse, type GetSessionDeletionRequestResponse, type CreateEventResponse, type GetEventResponse, type SearchEventsResponse, type CreateEventBatchResponse, type GetChartsResponse, type CreateChartResponse, type GetChartResponse, type UpdateChartResponse, type DeleteChartResponse, type QueryChartResponse, type CreateDataPlaneApiKeyResponse, type CreateIngestionApiKeyResponse, type ListEvaluatorsResponse, type CreateEvaluatorResponse, type GetEvaluatorResponse, type ReplaceEvaluatorResponse, type ArchiveEvaluatorResponse, type ListEvaluatorVersionsResponse, type GetEvaluatorVersionResponse, type PublishEvaluatorResponse, type UnpublishEvaluatorResponse, type GetMetricsResponse, type CreateMetricResponse, type UpdateMetricResponse, type DeleteMetricResponse, type RunMetricResponse, type GetMetricVersionsResponse, type CreateMetricVersionResponse, type DeployMetricVersionResponse, type GetDatapointsResponse, type CreateDatapointResponse, type BatchCreateDatapointsResponse, type GetDatapointResponse, type UpdateDatapointResponse, type DeleteDatapointResponse, type GetDatasetsResponse, type CreateDatasetResponse, type UpdateDatasetResponse, type DeleteDatasetResponse, type AddDatapointsResponse, type RemoveDatapointResponse, type RemoveDatapointsResponse, type ListDatasetVersionsResponse, type GetDatasetVersionResponse, type UpdateDatasetVersionResponse, type ListDatasetVersionDatapointsResponse, type GetRunsResponse, type CreateRunResponse, type GetRunsSchemaResponse, type GetRunResponse, type UpdateRunResponse, type DeleteRunResponse, type GetRunSchemaResponse, type GetExperimentRunMetricsResponse, type GetExperimentSummaryResponse, type GetExperimentComparisonResponse, type GetExperimentCompareEventsResponse } from './apiTypes.js';
 import { type ClientConfig, type FetchOptions } from '../util.js';
 /** Every security scheme the API's OpenAPI spec defines. */
 export type SecurityScheme = 'BearerAuth' | 'IngestionApiKey' | 'DataPlaneApiKey';
@@ -310,7 +310,7 @@ declare class EvaluatorsNamespace {
     /**
      * List evaluators
      *
-     * List active evaluators using their latest definitions. Archived evaluators are excluded. Requires project.evaluator.list.
+     * List active evaluators using their latest definitions by default. Set published=true to list published definitions. Archived evaluators are excluded. Requires project.evaluator.list.
      */
     list(request: ListEvaluatorsRequest, options?: FetchOptions): Promise<ListEvaluatorsResponse>;
     /**
@@ -398,7 +398,7 @@ declare class MetricVersionsNamespace {
     /**
      * Create a new metric version
      *
-     * Snapshot the supplied metric definition as a new version. By default the version is created as a draft (`deployed: false`); set `deploy_immediately: true` to also make it the live version in the same transaction.
+     * Snapshot the supplied metric definition as a new version. By default the version is created as a draft (`deployed: false`); set `deploy_immediately: true` to also make it the live version in the same transaction. A request that sets `deploy_immediately: true` also requires the `project.metric.put` permission.
      */
     create(request: CreateMetricVersionRequest, options?: FetchOptions): Promise<CreateMetricVersionResponse>;
     /**
@@ -445,7 +445,7 @@ declare class DatapointsNamespace {
     /**
      * Delete a specific datapoint
      *
-     * Permanently delete a datapoint by its unique identifier, and remove it from every dataset that holds it. Answers 404 when the project holds no such datapoint. Requires only the `project.datapoint.delete` permission.
+     * Permanently delete a datapoint by its unique identifier, and remove it from every dataset that holds it and every dataset version that included it. Answers 404 when the project holds no such datapoint. Requires only the `project.datapoint.delete` permission.
      */
     delete(request: DeleteDatapointRequest, options?: FetchOptions): Promise<DeleteDatapointResponse>;
 }
@@ -489,6 +489,36 @@ declare class DatasetsNamespace {
      * Remove a specific datapoint from a dataset. The datapoint itself is not deleted, only dereferenced from the dataset.
      */
     removeDatapoint(request: RemoveDatapointRequest, options?: FetchOptions): Promise<RemoveDatapointResponse>;
+    /**
+     * Remove datapoints from a dataset
+     *
+     * Remove up to 1000 datapoints from a dataset in one request, recorded as one dataset version. The datapoints themselves are not deleted, only dereferenced from the dataset. An id the dataset does not hold is skipped, and a request that removes nothing records no version.
+     */
+    removeDatapoints(request: RemoveDatapointsRequest, options?: FetchOptions): Promise<RemoveDatapointsResponse>;
+    /**
+     * List dataset versions
+     *
+     * List a dataset's versions, newest first. Each write that changes which datapoints a dataset holds, or their content, records one version. Versions are numbered from 1, and each one counts the datapoints it added, edited, and removed. A dataset that has never held a datapoint has no versions.
+     */
+    listVersions(request: ListDatasetVersionsRequest, options?: FetchOptions): Promise<ListDatasetVersionsResponse>;
+    /**
+     * Get a dataset version
+     *
+     * Get one version of a dataset, with the number of datapoints it added, edited, and removed.
+     */
+    getVersion(request: GetDatasetVersionRequest, options?: FetchOptions): Promise<GetDatasetVersionResponse>;
+    /**
+     * Update a dataset version
+     *
+     * Set or clear the label of one dataset version. The label is the only field a version allows changing. Changing it creates no dataset version.
+     */
+    updateVersion(request: UpdateDatasetVersionRequest, options?: FetchOptions): Promise<UpdateDatasetVersionResponse>;
+    /**
+     * List the datapoints of a dataset version
+     *
+     * Fetch a snapshot of a dataset's datapoints at a given version, newest first by created_at. Each datapoint has the content it had at that version, even if it was edited later. Deleted datapoints are omitted from all versions, including versions that predate the deletion.
+     */
+    listVersionDatapoints(request: ListDatasetVersionDatapointsRequest, options?: FetchOptions): Promise<ListDatasetVersionDatapointsResponse>;
 }
 /** @inline */
 declare class ExperimentsNamespace {
@@ -497,13 +527,13 @@ declare class ExperimentsNamespace {
     /**
      * Get a list of evaluation runs
      *
-     * List experiment runs with optional filtering by dataset, status, name, date range, and specific run IDs. Results are paginated and sortable.
+     * List experiment runs with optional filtering by dataset, dataset version, status, name, date range, and specific run IDs. Results are paginated and sortable.
      */
     listRuns(request?: GetRunsRequest, options?: FetchOptions): Promise<GetRunsResponse>;
     /**
      * Create a new evaluation run
      *
-     * Create a new experiment run to track an evaluation against a dataset.
+     * Create a new experiment run to track an evaluation against a dataset. A run on a dataset records the dataset version it evaluates, which is the version named in the request or the dataset's latest version when the run is created.
      */
     createRun(request: CreateRunRequest, options?: FetchOptions): Promise<CreateRunResponse>;
     /**

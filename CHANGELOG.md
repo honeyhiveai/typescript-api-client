@@ -1,5 +1,29 @@
 # TypeScript API SDK Changelog
 
+## [1.10.0] - 2026-12-03
+
+### What's New
+- Dataset versioning. Each write that changes which datapoints a dataset holds, or their content, records a numbered dataset version. New `client.datasets` methods, all needing `project_id` and a data plane API key:
+  - `listVersions` lists a dataset's versions, newest first. Each version counts the datapoints it added, edited and removed.
+  - `getVersion` returns one version.
+  - `updateVersion` sets or clears a version's `label`.
+  - `listVersionDatapoints` returns the dataset's datapoints as they were at that version.
+  - `removeDatapoints` removes up to 1000 datapoints from a dataset in one request and records them as one version. It does not delete the datapoints themselves.
+- New exported types: `RemoveDatapointsRequest`/`Response`, `ListDatasetVersionsRequest`/`Response`, `GetDatasetVersionRequest`/`Response`, `UpdateDatasetVersionRequest`/`Response`, and `ListDatasetVersionDatapointsRequest`/`Response`.
+- `client.experiments.createRun()` accepts an optional `dataset_version`. Without it, the run records the dataset's latest version. `client.experiments.listRuns()` can filter by `dataset_version`, and run objects include `dataset_version`.
+- More metric methods accept an optional `project_id`: `client.metrics.create`, `update`, `delete` and `run`, and `client.metricVersions.list`, `create` and `deploy`. With `project_id`, the call goes to the project-scoped route and uses the data plane API key (`dataPlaneApiKey` / `HH_DATA_PLANE_API_KEY`). It never falls back to the classic API key.
+- `client.evaluators.list()` accepts optional `published` and `type` filters. Set `published: true` to list published definitions instead of the latest ones. Set `type` to `python`, `llm` or `human` to list one kind of evaluator.
+- Human evaluator configs have a new `score_form` field that defines how reviewers enter a score: boolean, categorical, string, number, stars, slider or JSON input.
+- Event create and update requests accept an optional `evaluations` field for recording evaluator scores on an event. Event and session `feedback` objects now accept keys other than `ground_truth`.
+
+### Fixes & Improvements
+- `client.datapoints.delete()` also removes the datapoint from every dataset version that included it.
+
+### Compatibility & Deprecations
+- Calling `client.metrics.create`, `update`, `delete` or `run`, or `client.metricVersions.list`, `create` or `deploy` without `project_id` is deprecated. These calls still use the legacy route and the classic API key, and each method logs a one-time `console.warn`. Pass `project_id` with a data plane API key before the next major version, which makes `project_id` required.
+- Creating or replacing a Human evaluator needs `score_form`. The type definitions keep the field optional, so add it to your Human evaluator definitions.
+- With `deploy_immediately: true`, `client.metricVersions.create()` also needs the `project.metric.put` permission.
+
 ## [1.9.0] - 2026-11-25
 
 ### What's New

@@ -478,13 +478,13 @@ class EvaluatorsNamespace {
     /**
      * List evaluators
      *
-     * List active evaluators using their latest definitions. Archived evaluators are excluded. Requires project.evaluator.list.
+     * List active evaluators using their latest definitions by default. Set published=true to list published definitions. Archived evaluators are excluded. Requires project.evaluator.list.
      */
     list(request, options) {
-        const { project_id, page, limit } = request;
+        const { project_id, page, limit, published, type } = request;
         const httpClient = this.#clients.DataPlaneApiKey;
         return unwrap(httpClient.GET('/v1/projects/{project_id}/evaluators', {
-            params: { path: { project_id }, query: { page, limit } },
+            params: { path: { project_id }, query: { page, limit, published, type } },
             ...options,
         }));
     }
@@ -615,8 +615,21 @@ class MetricsNamespace {
     }
     /** Create a new metric */
     create(request, options) {
-        const httpClient = this.#clients.BearerAuth;
-        return unwrap(httpClient.POST('/v1/metrics', { body: request, ...options }));
+        const { project_id, ...body } = request;
+        if (project_id === undefined) {
+            if (!this.#deprecationWarned.has('createMetric')) {
+                this.#deprecationWarned.add('createMetric');
+                console.warn('[@honeyhive/api-client] Calling metrics.create without project_id is deprecated and will be removed in the next major version. Pass project_id with a data plane API key instead.');
+            }
+            const flatClient = this.#clients.BearerAuth;
+            return unwrap(flatClient.POST('/v1/metrics', { body, ...options }));
+        }
+        const scopedClient = this.#clients.DataPlaneApiKey;
+        return unwrap(scopedClient.POST('/v1/projects/{project_id}/metrics', {
+            params: { path: { project_id } },
+            body,
+            ...options,
+        }));
     }
     /**
      * Update an existing metric
@@ -624,19 +637,45 @@ class MetricsNamespace {
      * Update a metric's editable fields. Only fields included in the request body are modified.
      */
     update(request, options) {
-        const { metric_id, ...body } = request;
-        const httpClient = this.#clients.BearerAuth;
-        return unwrap(httpClient.PUT('/v1/metrics/{metric_id}', {
-            params: { path: { metric_id } },
+        const { project_id, metric_id, ...body } = request;
+        if (project_id === undefined) {
+            if (!this.#deprecationWarned.has('updateMetric')) {
+                this.#deprecationWarned.add('updateMetric');
+                console.warn('[@honeyhive/api-client] Calling metrics.update without project_id is deprecated and will be removed in the next major version. Pass project_id with a data plane API key instead.');
+            }
+            const flatClient = this.#clients.BearerAuth;
+            return unwrap(flatClient.PUT('/v1/metrics/{metric_id}', {
+                params: { path: { metric_id } },
+                body,
+                ...options,
+            }));
+        }
+        const scopedClient = this.#clients.DataPlaneApiKey;
+        return unwrap(scopedClient.PATCH('/v1/projects/{project_id}/metrics/{metric_id}', {
+            params: { path: { project_id, metric_id } },
             body,
             ...options,
         }));
     }
     /** Delete a metric */
     delete(request, options) {
-        const { metric_id } = request;
-        const httpClient = this.#clients.BearerAuth;
-        return unwrap(httpClient.DELETE('/v1/metrics/{metric_id}', { params: { path: { metric_id } }, ...options }));
+        const { project_id, metric_id } = request;
+        if (project_id === undefined) {
+            if (!this.#deprecationWarned.has('deleteMetric')) {
+                this.#deprecationWarned.add('deleteMetric');
+                console.warn('[@honeyhive/api-client] Calling metrics.delete without project_id is deprecated and will be removed in the next major version. Pass project_id with a data plane API key instead.');
+            }
+            const flatClient = this.#clients.BearerAuth;
+            return unwrap(flatClient.DELETE('/v1/metrics/{metric_id}', {
+                params: { path: { metric_id } },
+                ...options,
+            }));
+        }
+        const scopedClient = this.#clients.DataPlaneApiKey;
+        return unwrap(scopedClient.DELETE('/v1/projects/{project_id}/metrics/{metric_id}', {
+            params: { path: { project_id, metric_id } },
+            ...options,
+        }));
     }
     /**
      * Run a metric evaluation
@@ -644,13 +683,27 @@ class MetricsNamespace {
      * Execute a metric on a specific event
      */
     run(request, options) {
-        const httpClient = this.#clients.BearerAuth;
-        return unwrap(httpClient.POST('/v1/metrics/run', { body: request, ...options }));
+        const { project_id, ...body } = request;
+        if (project_id === undefined) {
+            if (!this.#deprecationWarned.has('runMetric')) {
+                this.#deprecationWarned.add('runMetric');
+                console.warn('[@honeyhive/api-client] Calling metrics.run without project_id is deprecated and will be removed in the next major version. Pass project_id with a data plane API key instead.');
+            }
+            const flatClient = this.#clients.BearerAuth;
+            return unwrap(flatClient.POST('/v1/metrics/run', { body, ...options }));
+        }
+        const scopedClient = this.#clients.DataPlaneApiKey;
+        return unwrap(scopedClient.POST('/v1/projects/{project_id}/metrics/run', {
+            params: { path: { project_id } },
+            body,
+            ...options,
+        }));
     }
 }
 /** @inline */
 class MetricVersionsNamespace {
     #clients;
+    #deprecationWarned = new Set();
     constructor(clients) {
         this.#clients = clients;
     }
@@ -660,23 +713,46 @@ class MetricVersionsNamespace {
      * Retrieve all snapshot versions of the metric's definition, ordered oldest-first. Returns the full version history unpaginated.
      */
     list(request, options) {
-        const { metric_id } = request;
-        const httpClient = this.#clients.BearerAuth;
-        return unwrap(httpClient.GET('/v1/metrics/{metric_id}/versions', {
-            params: { path: { metric_id } },
+        const { project_id, metric_id } = request;
+        if (project_id === undefined) {
+            if (!this.#deprecationWarned.has('getMetricVersions')) {
+                this.#deprecationWarned.add('getMetricVersions');
+                console.warn('[@honeyhive/api-client] Calling metricVersions.list without project_id is deprecated and will be removed in the next major version. Pass project_id with a data plane API key instead.');
+            }
+            const flatClient = this.#clients.BearerAuth;
+            return unwrap(flatClient.GET('/v1/metrics/{metric_id}/versions', {
+                params: { path: { metric_id } },
+                ...options,
+            }));
+        }
+        const scopedClient = this.#clients.DataPlaneApiKey;
+        return unwrap(scopedClient.GET('/v1/projects/{project_id}/metrics/{metric_id}/versions', {
+            params: { path: { project_id, metric_id } },
             ...options,
         }));
     }
     /**
      * Create a new metric version
      *
-     * Snapshot the supplied metric definition as a new version. By default the version is created as a draft (`deployed: false`); set `deploy_immediately: true` to also make it the live version in the same transaction.
+     * Snapshot the supplied metric definition as a new version. By default the version is created as a draft (`deployed: false`); set `deploy_immediately: true` to also make it the live version in the same transaction. A request that sets `deploy_immediately: true` also requires the `project.metric.put` permission.
      */
     create(request, options) {
-        const { metric_id, ...body } = request;
-        const httpClient = this.#clients.BearerAuth;
-        return unwrap(httpClient.POST('/v1/metrics/{metric_id}/versions', {
-            params: { path: { metric_id } },
+        const { project_id, metric_id, ...body } = request;
+        if (project_id === undefined) {
+            if (!this.#deprecationWarned.has('createMetricVersion')) {
+                this.#deprecationWarned.add('createMetricVersion');
+                console.warn('[@honeyhive/api-client] Calling metricVersions.create without project_id is deprecated and will be removed in the next major version. Pass project_id with a data plane API key instead.');
+            }
+            const flatClient = this.#clients.BearerAuth;
+            return unwrap(flatClient.POST('/v1/metrics/{metric_id}/versions', {
+                params: { path: { metric_id } },
+                body,
+                ...options,
+            }));
+        }
+        const scopedClient = this.#clients.DataPlaneApiKey;
+        return unwrap(scopedClient.POST('/v1/projects/{project_id}/metrics/{metric_id}/versions', {
+            params: { path: { project_id, metric_id } },
             body,
             ...options,
         }));
@@ -687,12 +763,20 @@ class MetricVersionsNamespace {
      * Mark the named version as the live version for the metric, unmarking any previously deployed version.
      */
     deploy(request, options) {
-        const { metric_id, version_name } = request;
-        const httpClient = this.#clients.BearerAuth;
-        return unwrap(httpClient.POST('/v1/metrics/{metric_id}/versions/{version_name}/deploy', {
-            params: { path: { metric_id, version_name } },
-            ...options,
-        }));
+        const { project_id, metric_id, version_name } = request;
+        if (project_id === undefined) {
+            if (!this.#deprecationWarned.has('deployMetricVersion')) {
+                this.#deprecationWarned.add('deployMetricVersion');
+                console.warn('[@honeyhive/api-client] Calling metricVersions.deploy without project_id is deprecated and will be removed in the next major version. Pass project_id with a data plane API key instead.');
+            }
+            const flatClient = this.#clients.BearerAuth;
+            return unwrap(flatClient.POST('/v1/metrics/{metric_id}/versions/{version_name}/deploy', {
+                params: { path: { metric_id, version_name } },
+                ...options,
+            }));
+        }
+        const scopedClient = this.#clients.DataPlaneApiKey;
+        return unwrap(scopedClient.POST('/v1/projects/{project_id}/metrics/{metric_id}/versions/{version_name}/deploy', { params: { path: { project_id, metric_id, version_name } }, ...options }));
     }
 }
 /** @inline */
@@ -823,7 +907,7 @@ class DatapointsNamespace {
     /**
      * Delete a specific datapoint
      *
-     * Permanently delete a datapoint by its unique identifier, and remove it from every dataset that holds it. Answers 404 when the project holds no such datapoint. Requires only the `project.datapoint.delete` permission.
+     * Permanently delete a datapoint by its unique identifier, and remove it from every dataset that holds it and every dataset version that included it. Answers 404 when the project holds no such datapoint. Requires only the `project.datapoint.delete` permission.
      */
     delete(request, options) {
         const { project_id, datapoint_id } = request;
@@ -992,6 +1076,69 @@ class DatasetsNamespace {
         const scopedClient = this.#clients.DataPlaneApiKey;
         return unwrap(scopedClient.DELETE('/v1/projects/{project_id}/datasets/{dataset_id}/datapoints/{datapoint_id}', { params: { path: { project_id, dataset_id, datapoint_id } }, ...options }));
     }
+    /**
+     * Remove datapoints from a dataset
+     *
+     * Remove up to 1000 datapoints from a dataset in one request, recorded as one dataset version. The datapoints themselves are not deleted, only dereferenced from the dataset. An id the dataset does not hold is skipped, and a request that removes nothing records no version.
+     */
+    removeDatapoints(request, options) {
+        const { project_id, dataset_id, ...body } = request;
+        const httpClient = this.#clients.DataPlaneApiKey;
+        return unwrap(httpClient.POST('/v1/projects/{project_id}/datasets/{dataset_id}/datapoints/remove', {
+            params: { path: { project_id, dataset_id } },
+            body,
+            ...options,
+        }));
+    }
+    /**
+     * List dataset versions
+     *
+     * List a dataset's versions, newest first. Each write that changes which datapoints a dataset holds, or their content, records one version. Versions are numbered from 1, and each one counts the datapoints it added, edited, and removed. A dataset that has never held a datapoint has no versions.
+     */
+    listVersions(request, options) {
+        const { project_id, dataset_id, page, limit } = request;
+        const httpClient = this.#clients.DataPlaneApiKey;
+        return unwrap(httpClient.GET('/v1/projects/{project_id}/datasets/{dataset_id}/versions', {
+            params: { path: { project_id, dataset_id }, query: { page, limit } },
+            ...options,
+        }));
+    }
+    /**
+     * Get a dataset version
+     *
+     * Get one version of a dataset, with the number of datapoints it added, edited, and removed.
+     */
+    getVersion(request, options) {
+        const { project_id, dataset_id, dataset_version } = request;
+        const httpClient = this.#clients.DataPlaneApiKey;
+        return unwrap(httpClient.GET('/v1/projects/{project_id}/datasets/{dataset_id}/versions/{dataset_version}', {
+            params: { path: { project_id, dataset_id, dataset_version } },
+            ...options,
+        }));
+    }
+    /**
+     * Update a dataset version
+     *
+     * Set or clear the label of one dataset version. The label is the only field a version allows changing. Changing it creates no dataset version.
+     */
+    updateVersion(request, options) {
+        const { project_id, dataset_id, dataset_version, ...body } = request;
+        const httpClient = this.#clients.DataPlaneApiKey;
+        return unwrap(httpClient.PATCH('/v1/projects/{project_id}/datasets/{dataset_id}/versions/{dataset_version}', { params: { path: { project_id, dataset_id, dataset_version } }, body, ...options }));
+    }
+    /**
+     * List the datapoints of a dataset version
+     *
+     * Fetch a snapshot of a dataset's datapoints at a given version, newest first by created_at. Each datapoint has the content it had at that version, even if it was edited later. Deleted datapoints are omitted from all versions, including versions that predate the deletion.
+     */
+    listVersionDatapoints(request, options) {
+        const { project_id, dataset_id, dataset_version, page, limit } = request;
+        const httpClient = this.#clients.DataPlaneApiKey;
+        return unwrap(httpClient.GET('/v1/projects/{project_id}/datasets/{dataset_id}/versions/{dataset_version}/datapoints', {
+            params: { path: { project_id, dataset_id, dataset_version }, query: { page, limit } },
+            ...options,
+        }));
+    }
 }
 /** @inline */
 class ExperimentsNamespace {
@@ -1003,10 +1150,10 @@ class ExperimentsNamespace {
     /**
      * Get a list of evaluation runs
      *
-     * List experiment runs with optional filtering by dataset, status, name, date range, and specific run IDs. Results are paginated and sortable.
+     * List experiment runs with optional filtering by dataset, dataset version, status, name, date range, and specific run IDs. Results are paginated and sortable.
      */
     listRuns(request, options) {
-        const { project_id, dataset_id, page, limit, run_ids, name, status, dateRange, sort_by, sort_order, } = request ?? {};
+        const { project_id, dataset_id, dataset_version, page, limit, run_ids, name, status, dateRange, sort_by, sort_order, } = request ?? {};
         if (project_id === undefined) {
             if (!this.#deprecationWarned.has('getRuns')) {
                 this.#deprecationWarned.add('getRuns');
@@ -1017,6 +1164,7 @@ class ExperimentsNamespace {
                 params: {
                     query: {
                         dataset_id,
+                        dataset_version,
                         page,
                         limit,
                         run_ids,
@@ -1034,7 +1182,18 @@ class ExperimentsNamespace {
         return unwrap(scopedClient.GET('/v1/projects/{project_id}/runs', {
             params: {
                 path: { project_id },
-                query: { dataset_id, page, limit, run_ids, name, status, dateRange, sort_by, sort_order },
+                query: {
+                    dataset_id,
+                    dataset_version,
+                    page,
+                    limit,
+                    run_ids,
+                    name,
+                    status,
+                    dateRange,
+                    sort_by,
+                    sort_order,
+                },
             },
             ...options,
         }));
@@ -1042,7 +1201,7 @@ class ExperimentsNamespace {
     /**
      * Create a new evaluation run
      *
-     * Create a new experiment run to track an evaluation against a dataset.
+     * Create a new experiment run to track an evaluation against a dataset. A run on a dataset records the dataset version it evaluates, which is the version named in the request or the dataset's latest version when the run is created.
      */
     createRun(request, options) {
         const { project_id, ...body } = request;

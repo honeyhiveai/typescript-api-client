@@ -16,7 +16,7 @@ npm install @honeyhive/api-client
 import { Client } from '@honeyhive/api-client';
 import OpenAI from 'openai';
 
-// Ingestion uses HH_INGESTION_API_KEY, falling back to HH_PROJECT_API_KEY.
+// The ingestion API key is read from the HH_INGESTION_API_KEY environment variable.
 // The data plane URL is read from the HH_DATA_PLANE_URL environment variable
 // and defaults to https://api.dp1.us.honeyhive.ai
 const client = new Client();
@@ -71,13 +71,17 @@ The following example creates a dataset, appends a datapoint to it, lists the da
 ```typescript
 import { Client } from '@honeyhive/api-client';
 
-// The API key is read from the HH_PROJECT_API_KEY environment variable.
+const projectId = process.env.PROJECT_ID;
+if (!projectId) throw new Error('Set PROJECT_ID to your HoneyHive project ID');
+
+// The data plane API key is read from the HH_DATA_PLANE_API_KEY environment variable.
 // The data plane URL is read from the HH_DATA_PLANE_URL environment variable
 // and defaults to https://api.dp1.us.honeyhive.ai
 const client = new Client();
 
 // 1. Create a dataset
 const created = await client.datasets.create({
+  project_id: projectId,
   name: 'qa-eval-set',
   description: 'Question/answer pairs for evaluation',
 });
@@ -85,17 +89,19 @@ const datasetId = created.result.insertedId;
 
 // 2. Append a datapoint linked to the new dataset
 await client.datapoints.create({
+  project_id: projectId,
   inputs: { question: 'What is the capital of France?' },
   ground_truth: { answer: 'Paris' },
   linked_datasets: [datasetId],
 });
 
-// 3. List datasets in the current project
-const { datasets } = await client.datasets.list();
+// 3. List datasets in the project
+const { datasets } = await client.datasets.list({ project_id: projectId });
 console.log(datasets.map((d) => d.name));
 
 // 4. Delete the dataset
 await client.datasets.delete({
+  project_id: projectId,
   dataset_id: datasetId,
 });
 ```
@@ -108,7 +114,7 @@ The HoneyHive API authenticates requests using an API key sent as a Bearer token
 | --- | --- | --- | --- |
 | Data plane fine-grained (`hh_fgdp_`) | `HH_DATA_PLANE_API_KEY` | `dataPlaneApiKey` | Operations on a project-scoped route (`/v1/projects/{project_id}/...`). On a method with legacy and scoped routes, passing `project_id` selects the scoped route |
 | Ingestion (`hh_ingst_`) | `HH_INGESTION_API_KEY` | `ingestionApiKey` | Creating sessions and writing events |
-| Classic project (`hh_`, or `hh_ro_` for reads) | `HH_PROJECT_API_KEY` | `projectApiKey` | Other operations, and ingestion when no ingestion key is set |
+| Classic (deprecated) | `HH_PROJECT_API_KEY` (alias `HH_API_KEY`) | `projectApiKey` (alias `apiKey`) | Deprecated classic API key. Use the data plane and ingestion keys instead. |
 
 See [API Keys](https://docs.honeyhive.ai/v2/workspace/api-keys) to create the credentials your workload needs. You can also authenticate through [custom middleware](#custom-middleware).
 
@@ -133,7 +139,7 @@ This example requires `project.chart.list`. Copy the project ID and data plane U
 
 For a method with both legacy and scoped routes, omitting `project_id` selects the legacy route and classic key, even if a data plane key is configured. Omitting `project_id` from such a method is deprecated. Passing `project_id` selects the scoped route and requires a data plane key; there is no classic-key fallback. See the [credential matrix](https://docs.honeyhive.ai/v2/workspace/api-keys#using-a-data-plane-key).
 
-Data plane keys cannot send traces. Keep an ingestion key for telemetry and a classic key for operations that still require it. A wrong key type or incomplete value in `dataPlaneApiKey` or `HH_DATA_PLANE_API_KEY` throws a `MalformedApiKeyError` at client construction, even if no operation uses that key. Without [custom authentication](#custom-middleware), an operation whose required key is absent throws a `MissingApiKeyError` before sending a request.
+Data plane keys cannot send traces. Keep an ingestion key for telemetry. A wrong key type or incomplete value in `dataPlaneApiKey` or `HH_DATA_PLANE_API_KEY` throws a `MalformedApiKeyError` at client construction, even if no operation uses that key. Without [custom authentication](#custom-middleware), an operation whose required key is absent throws a `MissingApiKeyError` before sending a request.
 
 ### Evaluator management
 
@@ -148,30 +154,6 @@ const evaluator = await client.evaluators.get({
 ```
 
 The `evaluators` namespace provides `create`, `list`, `get`, `replace`, `listVersions`, `getVersion`, `publish`, `unpublish`, and `archive`. PUT uses `replace` to save the complete definition. Grant the matching `project.evaluator.*` permissions; create/replace with `publish: true` also requires `project.evaluator.publish`.
-
-### Classic API key
-
-#### Environment variable (recommended)
-
-Set the `HH_PROJECT_API_KEY` environment variable. The client reads it automatically when no `projectApiKey` option is provided:
-
-```typescript
-const client = new Client();
-```
-
-> **Deprecated alias:** the `HH_API_KEY` environment variable is still accepted but will be removed in the next major version. Using it logs a deprecation warning to stderr on client construction. Migrate to `HH_PROJECT_API_KEY`.
-
-#### projectApiKey option
-
-Pass the key directly in `ClientConfig`. **Never hard-code the key or commit it to source control** — always read it from a secret store or environment variable:
-
-```typescript
-const client = new Client({
-  projectApiKey: process.env.MY_HONEYHIVE_KEY,
-});
-```
-
-> **Deprecated alias:** the `apiKey` option is still accepted but will be removed in the next major version. Setting it logs a deprecation warning to stderr on client construction. Migrate to `projectApiKey`.
 
 ### Ingestion API key
 
@@ -194,7 +176,7 @@ const client = new Client();
 
 #### ingestionApiKey option
 
-Pass the key directly in `ClientConfig`, under the same rule as `projectApiKey`: read it from a secret store, never hard-code it. The option takes precedence over the environment variable:
+Pass the key directly in `ClientConfig`. Read it from a secret store or environment variable, and **never hard-code the key or commit it to source control**. The option takes precedence over the environment variable:
 
 ```typescript
 const client = new Client({
@@ -204,10 +186,9 @@ const client = new Client({
 
 #### Using multiple keys
 
-A process that sends traces, calls classic-key operations, and calls scoped methods can hold all three credentials. Configure each key in its own variable or option; the client selects the credential for each operation:
+A process that sends traces and calls scoped methods can hold both credentials. Configure each key in its own variable or option; the client selects the credential for each operation:
 
 ```sh
-export HH_PROJECT_API_KEY=...
 export HH_INGESTION_API_KEY=...
 export HH_DATA_PLANE_API_KEY=...
 ```
@@ -258,12 +239,11 @@ const client = new Client({
 
 ## Verbose logging
 
-Set `verbose: true` (or the `HH_VERBOSE` environment variable to `true`) to log the resolved data plane URL, each API key slot (masked, or `(none)` when unset), and the SDK package + version when the client is constructed. Useful for confirming which environment and credentials the client is configured with, particularly when debugging "is this hitting prod or staging?" or "did `HH_PROJECT_API_KEY` actually get picked up?".
+Set `verbose: true` (or the `HH_VERBOSE` environment variable to `true`) to log the resolved data plane URL, each API key slot (masked, or `(none)` when unset), and the SDK package + version when the client is constructed. Useful for confirming which environment and credentials the client is configured with, particularly when debugging "is this hitting prod or staging?" or "did `HH_DATA_PLANE_API_KEY` actually get picked up?".
 
 ```typescript
 const client = new Client({ verbose: true });
 // Data plane URL: https://api.dp1.us.honeyhive.ai
-// Classic API key: hh_****5Qrg
 // Ingestion API key: hh_ingst_Ab12Cd34Ef56Gh78Ij90Kl12_******
 // Data plane API key: hh_fgdp_Ab12Cd34Ef56Gh78Ij90Kl12_******
 // Package: @honeyhive/api-client v1.0.0
@@ -273,4 +253,4 @@ const client = new Client({ verbose: true });
 HH_VERBOSE=true node my-script.js
 ```
 
-Output is written via `console.error` (stderr in Node, devtools in the browser) and only fires once per client construction. An explicit `verbose: false` overrides `HH_VERBOSE`. All three credential slots are logged; a credential that is not configured logs as `(none)`. A classic API key shows a recognized prefix and the last 4 characters. Ingestion and data plane fine-grained keys show their prefix and key id with the secret replaced by `******`, matching the masked forms shown in the HoneyHive app. A typed key with a missing or malformed key id is replaced entirely with asterisks.
+Output is written via `console.error` (stderr in Node, devtools in the browser) and only fires once per client construction. An explicit `verbose: false` overrides `HH_VERBOSE`. The ingestion and data plane key slots are always logged; a key that is not configured logs as `(none)`. Ingestion and data plane fine-grained keys show their prefix and key id with the secret replaced by `******`, matching the masked forms shown in the HoneyHive app. A typed key with a missing or malformed key id is replaced entirely with asterisks.

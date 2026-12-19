@@ -89,11 +89,15 @@ function warnDeprecated(key: string, message: string): void {
  * unambiguous now that the SDK can also talk to the HoneyHive control plane.
  */
 export interface ClientConfig extends Omit<ClientOptions, 'baseUrl' | 'headers'> {
+  /**
+   * Classic API key. Defaults to the `HH_PROJECT_API_KEY` environment variable.
+   *
+   * @deprecated Use `dataPlaneApiKey` and `ingestionApiKey` instead.
+   */
   projectApiKey?: string;
   /**
-   * @deprecated Use `projectApiKey` instead. The old name will be removed in
-   * the next major version. Setting this option still works but logs a
-   * deprecation warning to stderr on client construction.
+   * @deprecated Old name of `projectApiKey`, removed in the next major version.
+   * Setting it logs a deprecation warning to stderr on client construction.
    */
   apiKey?: string;
   /**
@@ -101,8 +105,7 @@ export interface ClientConfig extends Omit<ClientOptions, 'baseUrl' | 'headers'>
    * and events: creating sessions and writing events. Defaults to the
    * `HH_INGESTION_API_KEY` environment variable. A process that only sends
    * traces and events holds this key alone; every other operation then
-   * throws a `MissingApiKeyError`, as it does on a client with no classic
-   * API key configured.
+   * throws a `MissingApiKeyError`.
    *
    * A value that is set but is not an ingestion key throws at construction.
    * For compatibility, a client with a classic API key and no ingestion key
@@ -117,9 +120,8 @@ export interface ClientConfig extends Omit<ClientOptions, 'baseUrl' | 'headers'>
    *
    * A value that is set but is not a fine-grained data plane key throws at
    * construction. Without a data plane key, those operations throw a
-   * `MissingApiKeyError` before sending, whatever other key is configured,
-   * because they refuse the classic key. A caller-supplied `Authorization`
-   * header or middleware is sent in its place.
+   * `MissingApiKeyError` before sending, whatever other key is configured. A
+   * caller-supplied `Authorization` header or middleware is sent in its place.
    */
   dataPlaneApiKey?: string;
   dataPlaneUrl?: string;
@@ -202,7 +204,7 @@ export function createApiClient(options: ClientConfig): ApiClients {
   if (apiKey !== undefined) {
     warnDeprecated(
       'apiKey',
-      "The 'apiKey' option is deprecated and will be removed in the next major version. Use 'projectApiKey' instead.",
+      "The 'apiKey' option is deprecated and will be removed in the next major version. Use 'dataPlaneApiKey' and 'ingestionApiKey' instead.",
     );
   }
   if (serverUrl !== undefined) {
@@ -222,7 +224,7 @@ export function createApiClient(options: ClientConfig): ApiClients {
   if (envHhApiKey !== undefined) {
     warnDeprecated(
       'HH_API_KEY',
-      "The 'HH_API_KEY' environment variable is deprecated and will be removed in the next major version. Use 'HH_PROJECT_API_KEY' instead.",
+      "The 'HH_API_KEY' environment variable is deprecated and will be removed in the next major version. Use 'HH_DATA_PLANE_API_KEY' and 'HH_INGESTION_API_KEY' instead.",
     );
   }
 
@@ -265,7 +267,11 @@ export function createApiClient(options: ClientConfig): ApiClients {
   // redacts a malformed typed key wholesale.
   if (resolvedVerbose) {
     console.error(`Data plane URL: ${resolvedDataPlaneUrl}`);
-    console.error(`Classic API key: ${resolvedApiKey ? maskApiKey(resolvedApiKey) : '(none)'}`);
+    // Unlike the typed key slots, the classic slot logs only when a classic key
+    // is configured, so a client set up with typed keys never mentions one.
+    if (resolvedApiKey) {
+      console.error(`Classic API key: ${maskApiKey(resolvedApiKey)}`);
+    }
     console.error(
       `Ingestion API key: ${rawIngestionApiKey ? maskApiKey(rawIngestionApiKey) : '(none)'}`,
     );

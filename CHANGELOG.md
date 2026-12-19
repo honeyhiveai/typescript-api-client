@@ -1,5 +1,21 @@
 # TypeScript API SDK Changelog
 
+## [1.11.0] - 2026-12-19
+
+### What's New
+- `client.experiments.getSummary()` responses include an optional `evaluations` aggregate. It holds a per-field average, or the requested aggregate function, of every numeric and boolean field under an event's `evaluations`. Each entry in `datapoints` also carries its own `evaluations` scores.
+- `client.experiments.compareRuns()` responses include an optional `evaluations` list. It compares each evaluation field between the baseline run and the new run, with both aggregates and the datapoints that improved, degraded or stayed the same.
+- Each event in a `client.experiments.getRunMetrics()` response includes an optional `evaluations` map. It holds every numeric and boolean evaluation field, keyed by its full path (for example `evaluations.quality.score`).
+- New exported types: `EvaluationsAggregation`, `ExperimentScoreAggregate`, `ExperimentDatapointScore` and `ExperimentScoreComparison`.
+
+### Fixes & Improvements
+- If a call needs a classic API key and none is configured, `MissingApiKeyError` now asks you to pass `project_id` and a data plane API key (`dataPlaneApiKey` / `HH_DATA_PLANE_API_KEY`). If you match on the message text, update the match.
+- Verbose output prints the `Classic API key:` line only when a classic API key is configured. It no longer prints `Classic API key: (none)`.
+- Upgraded the `axios` runtime dependency to 1.22.0.
+
+### Compatibility & Deprecations
+- The `projectApiKey` option and the `HH_PROJECT_API_KEY` environment variable (the classic API key) are deprecated. Use `dataPlaneApiKey` for project-scoped calls and `ingestionApiKey` for sending traces and events. The deprecation warnings for the `apiKey` option and the `HH_API_KEY` environment variable now point to these keys.
+
 ## [1.10.0] - 2026-12-03
 
 ### What's New

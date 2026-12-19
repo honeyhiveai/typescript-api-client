@@ -18,7 +18,7 @@ export type ApiKeyKind = 'project' | 'ingestion' | 'dataPlane';
 
 const MISSING_API_KEY_MESSAGES: Readonly<Record<ApiKeyKind, string>> = {
   project:
-    'Missing classic API key: provide projectApiKey in options or set the HH_PROJECT_API_KEY environment variable',
+    'Missing project_id: pass project_id, and provide dataPlaneApiKey in options or set the HH_DATA_PLANE_API_KEY environment variable',
   ingestion:
     'Missing ingestion API key: provide ingestionApiKey in options or set the HH_INGESTION_API_KEY environment variable',
   dataPlane:
@@ -27,12 +27,13 @@ const MISSING_API_KEY_MESSAGES: Readonly<Record<ApiKeyKind, string>> = {
 
 /**
  * Thrown by an operation when no key it can use is configured, before any
- * request is sent. An ingestion operation uses the classic API key when no
- * ingestion key is configured, so it names the ingestion key only when neither
- * is. An operation that takes the data plane key accepts no other key, so it
- * names the data plane key whenever that key is absent. No operation throws it
- * on a client given an `Authorization` header or middleware, which are assumed
- * to authenticate the request.
+ * request is sent. A method called without `project_id` names `project_id`
+ * and the data plane key, the path that serves it. An ingestion operation uses
+ * the classic API key when no ingestion key is configured, so it names the
+ * ingestion key only when neither is. An operation that takes the data plane
+ * key accepts no other key, so it names the data plane key whenever that key
+ * is absent. No operation throws it on a client given an `Authorization`
+ * header or middleware, which are assumed to authenticate the request.
  *
  * @property keyKind - The kind of key the operation requires.
  */

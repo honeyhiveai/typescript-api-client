@@ -1436,6 +1436,7 @@ export type GetExperimentSummaryResponse = {
   passed: string[];
   failed: string[];
   metrics: MetricsAggregation;
+  evaluations?: EvaluationsAggregation;
   datapoints: DatapointResult[];
   event_details: EventDetail[];
   run_object: ExperimentRunObject;
@@ -1446,6 +1447,7 @@ export type GetExperimentSummaryResponse = {
  */
 export type GetExperimentComparisonResponse = {
   metrics: MetricComparison[];
+  evaluations?: ExperimentScoreComparison[];
   commonDatapoints: string[];
   event_details: EventComparisonDetail[];
   old_run: ExperimentRunObject;
@@ -2831,6 +2833,21 @@ export type DatapointResult = {
   session_id: string;
   passed: boolean;
   metrics?: unknown[];
+  evaluations?: ExperimentDatapointScore[];
+};
+
+/**
+ * @inline
+ */
+export type ExperimentDatapointScore = {
+  /** @description Full path of a numeric or boolean field under evaluations, including nested fields such as evaluations.quality.details.matches. Booleans are 0 or 1. */
+  field: string;
+  /** @description Name of the event that contains this field */
+  event_name: string;
+  /** @description Type of the event that contains this field */
+  event_type: string;
+  /** @description Value of this field on one event for the datapoint */
+  value: number;
 };
 
 /**
@@ -2930,6 +2947,10 @@ export type EventMetricData = {
   metadata: EventMetricDataMetadata;
   /** @description Metric name → value, merged from numeric, float, and boolean ClickHouse columns */
   metrics: {
+    [key: string]: number | boolean;
+  };
+  /** @description All numeric and boolean fields under evaluations, keyed by full event path (for example evaluations.quality.score). */
+  evaluations?: {
     [key: string]: number | boolean;
   };
 };
@@ -3104,6 +3125,64 @@ export type LegacyGetEventsSchemaQuery = {
   dateRange?: string | AbsoluteDateRange;
   /** @description Filter by evaluation/run ID */
   evaluation_id?: string;
+};
+
+/**
+ * @inline
+ */
+export type EvaluationsAggregation = {
+  aggregation_function: string;
+  details: ExperimentScoreAggregate[];
+};
+
+/**
+ * @inline
+ */
+export type ExperimentScoreAggregate = {
+  /** @description Full path of a numeric or boolean field under evaluations, including nested fields such as evaluations.quality.details.matches. Booleans are 0 or 1. */
+  field: string;
+  /** @description Name of the event that contains this field */
+  event_name: string;
+  /** @description Type of the event that contains this field */
+  event_type: string;
+  /** @description Value computed with aggregate_function, which defaults to average */
+  aggregate: number;
+  /** @description One value per matching event in descending order. A session can contribute multiple values. */
+  values: number[];
+};
+
+/**
+ * @inline
+ */
+export type ExperimentScoreComparison = {
+  /** @description Full path of a numeric or boolean field under evaluations, including nested fields such as evaluations.quality.details.matches. Booleans are 0 or 1. */
+  field: string;
+  /** @description Name of the event that contains this field */
+  event_name: string;
+  /** @description Type of the event that contains this field */
+  event_type: string;
+  /** @description Value of the requested aggregate across the baseline run */
+  old_aggregate: number;
+  /** @description Value of the requested aggregate across the new run */
+  new_aggregate: number;
+  /** @description All observed values in the baseline run, in descending order */
+  old_values: number[];
+  /** @description All observed values in the new run, in descending order */
+  new_values: number[];
+  /** @description Number of shared datapoints with a value in both runs */
+  found_count: number;
+  /** @description Number of datapoints with a higher value in the new run */
+  improved_count: number;
+  /** @description Number of datapoints with a lower value in the new run */
+  degraded_count: number;
+  /** @description Number of datapoints with equal values in both runs */
+  same_count: number;
+  /** @description Datapoint IDs with a higher value in the new run */
+  improved: string[];
+  /** @description Datapoint IDs with a lower value in the new run */
+  degraded: string[];
+  /** @description Datapoint IDs with equal values in both runs */
+  same: string[];
 };
 
 /**

@@ -102,7 +102,7 @@ export function createApiClient(options) {
     // per process by key so multi-client callers (e.g. the CP frontend's
     // per-render `useDataPlaneClient`) don't spam the console.
     if (apiKey !== undefined) {
-        warnDeprecated('apiKey', "The 'apiKey' option is deprecated and will be removed in the next major version. Use 'projectApiKey' instead.");
+        warnDeprecated('apiKey', "The 'apiKey' option is deprecated and will be removed in the next major version. Use 'dataPlaneApiKey' and 'ingestionApiKey' instead.");
     }
     if (serverUrl !== undefined) {
         warnDeprecated('serverUrl', "The 'serverUrl' option is deprecated and will be removed in the next major version. Use 'dataPlaneUrl' instead.");
@@ -113,7 +113,7 @@ export function createApiClient(options) {
     }
     const envHhApiKey = getEnv('HH_API_KEY');
     if (envHhApiKey !== undefined) {
-        warnDeprecated('HH_API_KEY', "The 'HH_API_KEY' environment variable is deprecated and will be removed in the next major version. Use 'HH_PROJECT_API_KEY' instead.");
+        warnDeprecated('HH_API_KEY', "The 'HH_API_KEY' environment variable is deprecated and will be removed in the next major version. Use 'HH_DATA_PLANE_API_KEY' and 'HH_INGESTION_API_KEY' instead.");
     }
     // Resolution order: new option > old option > new env var > old env var.
     // There is no default. Mirrors the URL chain below, minus the default.
@@ -147,7 +147,11 @@ export function createApiClient(options) {
     // redacts a malformed typed key wholesale.
     if (resolvedVerbose) {
         console.error(`Data plane URL: ${resolvedDataPlaneUrl}`);
-        console.error(`Classic API key: ${resolvedApiKey ? maskApiKey(resolvedApiKey) : '(none)'}`);
+        // Unlike the typed key slots, the classic slot logs only when a classic key
+        // is configured, so a client set up with typed keys never mentions one.
+        if (resolvedApiKey) {
+            console.error(`Classic API key: ${maskApiKey(resolvedApiKey)}`);
+        }
         console.error(`Ingestion API key: ${rawIngestionApiKey ? maskApiKey(rawIngestionApiKey) : '(none)'}`);
         console.error(`Data plane API key: ${rawDataPlaneApiKey ? maskApiKey(rawDataPlaneApiKey) : '(none)'}`);
         console.error(`Package: ${provenance.package} v${provenance.version}`);

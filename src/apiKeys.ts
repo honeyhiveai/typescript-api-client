@@ -102,19 +102,19 @@ export function checkDataPlaneApiKey(value: string, source: string): string {
  * verbose logging; the SDK does not validate a project key's type.
  *
  * Only the prefixes that can authenticate a data plane request today are listed:
- * a full project key and a read-only project key. Other HoneyHive prefixes exist
- * in the codebase (`hh_org_`, `hh_ws_`, `hh_cp_`), but none of them can reach
- * this SDK, by opposite mechanisms. An org key can be minted, and no endpoint
- * accepts it. A workspace key would be accepted (the data plane lists
- * `WORKSPACE_API_KEY` in `allowedApiKeyActorTypes`), but cannot be minted: both
- * api-key routes gate on scope, so the WORKSPACE branch of the mint path is
- * unreachable. Naming either would advertise a credential type nobody can hold.
+ * a full project key and a read-only project key. Keys with those prefixes
+ * exist and authenticate, and no route creates new ones. Other HoneyHive
+ * prefixes exist in the codebase (`hh_org_`, `hh_ws_`, `hh_cp_`), but none of
+ * them can reach this SDK, by opposite mechanisms. No data plane endpoint
+ * accepts an org key. A workspace key would be accepted (the data plane lists
+ * `WORKSPACE_API_KEY` in `allowedApiKeyActorTypes`), but no route creates one.
+ * Naming either would advertise a credential type nobody can use here.
  *
- * Add an entry when a prefix can both be minted and authenticate a data plane
- * request. Until then, a value carrying one renders under the generic `hh_`
- * prefix, since every HoneyHive prefix begins with `hh_`. Only a value that
- * isn't HoneyHive-shaped at all is redacted wholesale. Hashed keys are not in
- * this table: they take the id-based mask instead.
+ * Add an entry when a prefix authenticates a data plane request. Until then, a
+ * value carrying one renders under the generic `hh_` prefix, since every
+ * HoneyHive prefix begins with `hh_`. Only a value that isn't HoneyHive-shaped
+ * at all is redacted wholesale. Hashed keys are not in this table: they take the
+ * id-based mask instead.
  */
 const API_KEY_PREFIXES = ['hh_ro_', 'hh_'].sort((a, b) => b.length - a.length);
 
